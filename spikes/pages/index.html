@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spike 1 — Pages → Funnel → Turnstile</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; padding: 24px; background: #f6f7f9; color: #14181f; }
+  main { max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid #e2e6ec; border-radius: 12px; padding: 20px; }
+  h1 { font-size: 17px; margin: 0 0 4px; }
+  p { color: #5a6472; font-size: 13px; margin: 0 0 16px; }
+  label { display: block; font-size: 12px; font-weight: 600; margin: 14px 0 4px; }
+  input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid #e2e6ec; border-radius: 8px; }
+  textarea { min-height: 64px; resize: vertical; }
+  button { margin-top: 14px; font: inherit; font-weight: 600; padding: 9px 14px; border: 0; border-radius: 8px; background: #2f5bd7; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  pre { background: #0e1116; color: #d7e2f0; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spike 1 — cross-origin POST to the public API</h1>
+  <p>Deployed from Cloudflare Pages. Proves CORS, Tailscale Funnel and Turnstile in one page.</p>
+
+  <label for="api">API origin (Funnel)</label>
+  <input id="api" value="https://mo-lenovo.tailc2c0a0.ts.net" spellcheck="false">
+
+  <label for="sitekey">Turnstile site key</label>
+  <input id="sitekey" placeholder="0x4AAA…" spellcheck="false">
+
+  <label>Turnstile</label>
+  <div id="widget"></div>
+
+  <label for="msg">Payload</label>
+  <textarea id="msg">{"hello":"from pages"}</textarea>
+
+  <button id="preflight" type="button">1. Test preflight</button>
+  <button id="send" type="button">2. POST to API</button>
+
+  <pre id="out">Ready.</pre>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const out = (v) => { $("#out").textContent = typeof v === "string" ? v : JSON.stringify(v, null, 2); };
+let widgetId = null;
+
+function mountTurnstile() {
+  const sitekey = $("#sitekey").value.trim();
+  if (!sitekey || !window.turnstile) return;
+  const host = $("#widget");
+  host.innerHTML = "";
+  widgetId = window.turnstile.render(host, {
+    sitekey,
+    theme: "auto",
+    callback: (token) => out("Turnstile solved. Token length: " + token.length),
+    "expired-callback": () => out("Turnstile token expired — solve it again before submitting."),
+  });
+}
+
+$("#sitekey").addEventListener("change", mountTurnstile);
+window.addEventListener("load", () => setTimeout(mountTurnstile, 800));
+
+$("#preflight").addEventListener("click", async () => {
+  const url = $("#api").value.trim() + "/spike-probe";
+  try {
+    const r = await fetch(url, {
+      method: "OPTIONS",
+      headers: { "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" },
+    });
+    out({ preflight: r.status, allowOrigin: r.headers.get("access-control-allow-origin"), allowMethods: r.headers.get("access-control-allow-methods") });
+  } catch (e) {
+    out("Preflight failed: " + e.message);
+  }
+});
+
+$("#send").addEventListener("click", async () => {
+  const url = $("#api").value.trim() + "/spike-probe";
+  const btn = $("#send");
+  btn.disabled = true;
+  try {
+    const token = widgetId !== null ? window.turnstile.getResponse(widgetId) : null;
+    const body = JSON.parse($("#msg").value);
+    if (token) body.turnstileToken = token;
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await r.json().catch(() => null);
+    out({ status: r.status, sentToken: !!token, echoed: data });
+  } catch (e) {
+    out("POST failed: " + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

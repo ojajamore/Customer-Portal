@@ -1,0 +1,96 @@
+{
+  "$comment": "Shared contract for the customer portal, the admin panel, the gateway and Strapi. Source of truth: Technical_Design_Document.md sections 11.2-11.6 and 13. Nothing may hard-code these values; read them from this file.",
+  "version": "1.0.0",
+  "enums": {
+    "type": ["missing_product", "product_suggestion", "product_feedback", "shopping_experience"],
+    "status": ["new", "under_review", "planned", "resolved", "declined"],
+    "priority": ["low", "normal", "high", "urgent"],
+    "purchaseFrequency": ["weekly", "monthly", "occasionally", "first_time"],
+    "feedbackCategory": [
+      "quality",
+      "price",
+      "availability",
+      "freshness_expiry",
+      "packaging",
+      "food_safety",
+      "staff_service",
+      "cleanliness",
+      "checkout",
+      "store_layout",
+      "other"
+    ]
+  },
+  "limits": {
+    "productName": 120,
+    "brand": 80,
+    "description": 1000,
+    "comments": 2000,
+    "notesBody": 2000,
+    "statusReason": 500,
+    "sourceTag": 32,
+    "images": {
+      "max": 3,
+      "maxBytesEach": 6291456,
+      "outputMimeType": "image/webp",
+      "acceptedInputMimeTypes": ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"],
+      "maxEdgePixels": 2000,
+      "quality": 80
+    },
+    "request": { "maxBytes": 12582912 }
+  },
+  "fields": {
+    "shared": ["clientRequestId", "type", "website"],
+    "clientRequestIdPattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    "serverOnly": ["reference", "status", "priority", "branch", "demandGroup", "isSpam", "source", "normalizedName", "matchProcessedAt"]
+  },
+  "validation": {
+    "missing_product": {
+      "required": ["productName", "category"],
+      "optional": ["brand", "description", "purchaseFrequency", "comments", "images"],
+      "rejected": ["rating", "feedbackCategory"]
+    },
+    "product_suggestion": {
+      "required": ["productName", "category", "description"],
+      "optional": ["brand", "purchaseFrequency", "comments", "images"],
+      "rejected": ["rating", "feedbackCategory"]
+    },
+    "product_feedback": {
+      "required": ["productName", "category", "rating", "feedbackCategory"],
+      "optional": ["brand", "purchaseFrequency", "comments", "images"],
+      "rejected": ["description"]
+    },
+    "shopping_experience": {
+      "required": ["rating", "feedbackCategory", "comments"],
+      "optional": ["category", "images"],
+      "rejected": ["productName", "brand", "description", "purchaseFrequency"]
+    }
+  },
+  "defaults": {
+    "status": "new",
+    "priority": "normal"
+  },
+  "statusTransitions": {
+    "new": ["under_review"],
+    "under_review": ["planned", "declined", "resolved"],
+    "planned": ["resolved", "under_review"],
+    "resolved": ["under_review"],
+    "declined": ["under_review"]
+  },
+  "reopens": ["under_review"],
+  "priorityRules": [
+    {
+      "when": { "type": ["product_feedback", "shopping_experience"], "feedbackCategory": "food_safety" },
+      "priority": "urgent",
+      "reason": "food_safety"
+    }
+  ],
+  "sourceTags": {
+    "$comment": "Placement codes carried in the QR link as ?src=<tag>. Anything else is rejected with 400 rather than stored, so reports cannot be polluted by hand-edited URLs. Business confirms the final list before the QR codes are printed.",
+    "allowed": ["shelf", "aisle", "checkout", "receipt", "poster", "leaflet", "online", "direct"],
+    "fallback": "direct"
+  },
+  "reference": {
+    "prefix": "YVOS",
+    "pattern": "^YVOS-[0-9]{4}-[0-9]{6}$"
+  }
+}

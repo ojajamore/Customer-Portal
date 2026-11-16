@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yvos-feedback.pages.dev/contracts/schema.json",
+  "title": "Submission rules contract",
+  "description": "Shape of contracts/submission-rules.json. Validated by scripts/validate-contracts.mjs, which implements the subset of JSON Schema keywords used here, so the repository needs no npm install.",
+  "type": "object",
+  "required": ["version", "enums", "limits", "fields", "validation", "defaults", "statusTransitions", "reopens", "priorityRules", "sourceTags", "reference"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "enums": { "$ref": "#/$defs/enums" },
+    "limits": { "$ref": "#/$defs/limits" },
+    "fields": { "$ref": "#/$defs/fields" },
+    "validation": { "$ref": "#/$defs/validation" },
+    "defaults": { "$ref": "#/$defs/defaults" },
+    "statusTransitions": { "$ref": "#/$defs/statusTransitions" },
+    "reopens": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "priorityRules": { "type": "array", "items": { "$ref": "#/$defs/priorityRule" } },
+    "sourceTags": { "$ref": "#/$defs/sourceTags" },
+    "reference": { "$ref": "#/$defs/reference" }
+  },
+  "$defs": {
+    "stringList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "pattern": "^[a-z][a-z0-9_]*$" }
+    },
+    "enums": {
+      "type": "object",
+      "required": ["type", "status", "priority", "purchaseFrequency", "feedbackCategory"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "$ref": "#/$defs/stringList" },
+        "status": { "$ref": "#/$defs/stringList" },
+        "priority": { "$ref": "#/$defs/stringList" },
+        "purchaseFrequency": { "$ref": "#/$defs/stringList" },
+        "feedbackCategory": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "required": ["productName", "brand", "description", "comments", "notesBody", "statusReason", "sourceTag", "images", "request"],
+      "additionalProperties": false,
+      "properties": {
+        "productName": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "brand": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "description": { "type": "integer", "minimum": 1, "maximum": 5000 },
+        "comments": { "type": "integer", "minimum": 1, "maximum": 5000 },
+        "notesBody": { "type": "integer", "minimum": 1, "maximum": 5000 },
+        "statusReason": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "sourceTag": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "images": {
+          "type": "object",
+          "required": ["max", "maxBytesEach", "outputMimeType", "acceptedInputMimeTypes", "maxEdgePixels", "quality"],
+          "additionalProperties": false,
+          "properties": {
+            "max": { "type": "integer", "minimum": 0, "maximum": 10 },
+            "maxBytesEach": { "type": "integer", "minimum": 1 },
+            "outputMimeType": { "type": "string" },
+            "acceptedInputMimeTypes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^image/[a-z0-9+.-]+$" } },
+            "maxEdgePixels": { "type": "integer", "minimum": 200 },
+            "quality": { "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        },
+        "request": {
+          "type": "object",
+          "required": ["maxBytes"],
+          "additionalProperties": false,
+          "properties": { "maxBytes": { "type": "integer", "minimum": 1024 } }
+        }
+      }
+    },
+    "fields": {
+      "type": "object",
+      "required": ["shared", "clientRequestIdPattern", "serverOnly"],
+      "additionalProperties": false,
+      "properties": {
+        "shared": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "clientRequestIdPattern": { "type": "string", "pattern": "^\\^" },
+        "serverOnly": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "fieldRule": {
+      "type": "object",
+      "required": ["required", "optional", "rejected"],
+      "additionalProperties": false,
+      "properties": {
+        "required": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "optional": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "rejected": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/fieldRule" }
+    },
+    "defaults": {
+      "type": "object",
+      "required": ["status", "priority"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "type": "string" },
+        "priority": { "type": "string" }
+      }
+    },
+    "statusTransitions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
+    "priorityRule": {
+      "type": "object",
+      "required": ["when", "priority"],
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "priority": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
+    "sourceTags": {
+      "type": "object",
+      "required": ["allowed", "fallback"],
+      "additionalProperties": false,
+      "properties": {
+        "$comment": { "type": "string" },
+        "allowed": { "$ref": "#/$defs/stringList" },
+        "fallback": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": ["prefix", "pattern"],
+      "additionalProperties": false,
+      "properties": {
+        "prefix": { "type": "string", "minLength": 1 },
+        "pattern": { "type": "string", "pattern": "^\\^" }
+      }
+    }
+  }
+}

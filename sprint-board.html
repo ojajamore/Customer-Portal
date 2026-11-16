@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Voice, Our Shelves — Sprint Board</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --panel-2: #f1f3f6;
+    --ink: #14181f;
+    --ink-2: #5a6472;
+    --ink-3: #8b95a3;
+    --line: #e2e6ec;
+    --accent: #2f5bd7;
+    --accent-soft: #e8eefc;
+    --backlog: #8b95a3;
+    --ready: #2f5bd7;
+    --doing: #c47a00;
+    --blocked: #c0392b;
+    --done: #1c7c4a;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.1);
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1116;
+      --panel: #161b22;
+      --panel-2: #1c222b;
+      --ink: #e6edf3;
+      --ink-2: #9aa5b1;
+      --ink-3: #6e7887;
+      --line: #262d36;
+      --accent: #6f9bff;
+      --accent-soft: #1a2436;
+      --backlog: #6e7887;
+      --ready: #6f9bff;
+      --doing: #e0a33a;
+      --blocked: #ef6b5a;
+      --done: #46b97a;
+      --shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  [data-theme="dark"] {
+    --bg: #0e1116; --panel: #161b22; --panel-2: #1c222b; --ink: #e6edf3;
+    --ink-2: #9aa5b1; --ink-3: #6e7887; --line: #262d36; --accent: #6f9bff;
+    --accent-soft: #1a2436; --backlog: #6e7887; --ready: #6f9bff;
+    --doing: #e0a33a; --blocked: #ef6b5a; --done: #46b97a;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+  [data-theme="light"] {
+    --bg: #f6f7f9; --panel: #ffffff; --panel-2: #f1f3f6; --ink: #14181f;
+    --ink-2: #5a6472; --ink-3: #8b95a3; --line: #e2e6ec; --accent: #2f5bd7;
+    --accent-soft: #e8eefc; --backlog: #8b95a3; --ready: #2f5bd7;
+    --doing: #c47a00; --blocked: #c0392b; --done: #1c7c4a;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1600px; margin: 0 auto; padding: 20px 20px 80px; }
+
+  header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+  .title h1 { margin: 0 0 4px; font-size: 21px; letter-spacing: -.3px; }
+  .title p { margin: 0; color: var(--ink-2); font-size: 12.5px; }
+  .title .stack { margin-top: 6px; color: var(--ink-3); font-size: 11.5px; max-width: 760px; }
+
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 9px 13px; min-width: 92px; box-shadow: var(--shadow);
+  }
+  .stat .k { font-size: 10px; text-transform: uppercase; letter-spacing: .7px; color: var(--ink-3); }
+  .stat .v { font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  .bar { height: 7px; background: var(--panel-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--done); transition: width .25s ease; }
+
+  .toolbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 0; margin-bottom: 16px;
+  }
+  .toolbar input[type="search"], .toolbar select {
+    background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; outline: none;
+  }
+  .toolbar input[type="search"] { min-width: 240px; flex: 1 1 240px; max-width: 380px; }
+  .toolbar input[type="search"]:focus, .toolbar select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .btn {
+    background: var(--panel); color: var(--ink-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 11px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); color: #fff; }
+  .spacer { flex: 1; }
+  .chk { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12.5px; user-select: none; cursor: pointer; }
+
+  .sprint { margin: 0 0 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
+  .sprint > .head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 13px 16px; background: var(--panel-2); border-bottom: 1px solid var(--line); }
+  .sprint .sid { font: 600 12px/1 var(--mono); color: var(--accent); background: var(--accent-soft); padding: 5px 8px; border-radius: 6px; }
+  .sprint .sname { font-weight: 650; font-size: 14.5px; }
+  .sprint .sgoal { color: var(--ink-2); font-size: 12px; flex: 1 1 320px; }
+  .sprint .sprog { display: flex; align-items: center; gap: 9px; min-width: 190px; }
+  .sprint .sprog .bar { flex: 1; min-width: 90px; }
+  .sprint .sprog span { font: 600 11.5px/1 var(--mono); color: var(--ink-2); white-space: nowrap; }
+  .toggle { background: none; border: 0; color: var(--ink-3); cursor: pointer; font: inherit; padding: 2px 4px; }
+  .toggle:hover { color: var(--accent); }
+
+  .cols { display: grid; grid-template-columns: repeat(5, minmax(190px, 1fr)); gap: 10px; padding: 12px; overflow-x: auto; }
+  .col { background: var(--panel-2); border: 1px dashed transparent; border-radius: 10px; padding: 8px; min-height: 80px; }
+  .col.over { border-color: var(--accent); background: var(--accent-soft); }
+  .col .ch { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px; }
+  .col .ch b { font-size: 11px; text-transform: uppercase; letter-spacing: .7px; }
+  .col .ch em { font: 600 11px/1 var(--mono); color: var(--ink-3); font-style: normal; }
+  .col[data-col="backlog"] .ch b { color: var(--backlog); }
+  .col[data-col="ready"] .ch b { color: var(--ready); }
+  .col[data-col="doing"] .ch b { color: var(--doing); }
+  .col[data-col="blocked"] .ch b { color: var(--blocked); }
+  .col[data-col="done"] .ch b { color: var(--done); }
+
+  .card {
+    position: relative; background: var(--panel); border: 1px solid var(--line);
+    border-left: 3px solid var(--backlog); border-radius: 8px; padding: 8px 9px 7px;
+    margin-bottom: 8px; cursor: grab; box-shadow: var(--shadow);
+  }
+  .card:active { cursor: grabbing; }
+  .card[data-col="ready"] { border-left-color: var(--ready); }
+  .card[data-col="doing"] { border-left-color: var(--doing); }
+  .card[data-col="blocked"] { border-left-color: var(--blocked); }
+  .card[data-col="done"] { border-left-color: var(--done); }
+  .card.dragging { opacity: .45; }
+  .card .cid { font: 600 10.5px/1 var(--mono); color: var(--ink-3); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .card .cid .mins { color: var(--ink-3); font-weight: 500; }
+  .card .ct { font-size: 12.5px; line-height: 1.35; margin: 5px 0 0; }
+  .card .cd { font-size: 11px; line-height: 1.35; color: var(--ink-2); margin: 5px 0 0; }
+  .card .cd b { color: var(--ink-3); font-weight: 600; }
+  .card[data-col="done"] .ct { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--done); }
+  .card .move { display: flex; gap: 4px; margin-top: 7px; opacity: 0; transition: opacity .12s; }
+  .card:hover .move, .card:focus-within .move { opacity: 1; }
+  .card .move button {
+    flex: 1; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-2);
+    border-radius: 6px; font: 600 11px/1 var(--mono); padding: 5px 0; cursor: pointer;
+  }
+  .card .move button:hover { border-color: var(--accent); color: var(--accent); }
+  .empty { color: var(--ink-3); font-size: 11.5px; text-align: center; padding: 12px 4px; }
+
+  footer.foot { margin-top: 30px; color: var(--ink-3); font-size: 11.5px; }
+  kbd { font: 600 11px/1 var(--mono); background: var(--panel-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 2px 5px; }
+
+  @media (max-width: 1100px) {
+    .cols { grid-template-columns: repeat(5, minmax(230px, 1fr)); }
+  }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .sprint { break-inside: avoid; box-shadow: none; }
+    .card .move { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title">
+      <h1>Your Voice, Our Shelves — Sprint Board</h1>
+      <p>Implementation plan for <code>Technical_Design_Document.md</code> v0.2 · every task ≤ 10 minutes</p>
+      <p class="stack" id="metaLine"></p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Tasks</div><div class="v" id="statTotal">0</div></div>
+      <div class="stat"><div class="k">Done</div><div class="v" id="statDone">0</div></div>
+      <div class="stat"><div class="k">Remaining hrs</div><div class="v" id="statHours">0</div></div>
+      <div class="stat" style="min-width:170px"><div class="k">Overall progress</div><div class="v" id="statPct" style="font-size:15px;margin-bottom:6px">0%</div><div class="bar"><i id="overallBar"></i></div></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Search id, title or done-when…" autocomplete="off">
+    <select id="sprintFilter"><option value="">All sprints</option></select>
+    <select id="statusFilter">
+      <option value="">Any status</option>
+      <option value="backlog">Backlog</option>
+      <option value="ready">Ready</option>
+      <option value="doing">In progress</option>
+      <option value="blocked">Blocked</option>
+      <option value="done">Done</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="hideDone"> Hide done</label>
+    <label class="chk"><input type="checkbox" id="collapseAll"> Collapse all</label>
+    <span class="spacer"></span>
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn" id="exportState">Export progress</button>
+    <button class="btn" id="themeBtn">Theme</button>
+    <button class="btn" id="resetBtn">Reset</button>
+  </div>
+
+  <main id="board"></main>
+
+  <footer class="foot">
+    Drag a card between columns, or use <kbd>◀</kbd> <kbd>▶</kbd> on a card. Progress is stored in this browser only.
+    Source of truth: <code>plan/tasks.json</code>. Regenerate with <code>node plan/generate.mjs</code>.
+  </footer>
+</div>
+
+<script>
+const DATA = {"meta":{"project":"Your Voice, Our Shelves","version":"1.0","minutesPerTask":10,"source":"Technical_Design_Document.md v0.2","stack":"Free tier only: Cloudflare Pages (public portal) + Cloudflare Turnstile + Tailscale Funnel/Serve + Strapi 5 + PostgreSQL + Nginx, on the provided Windows 11 PC in Docker. No owned domain. Strict anonymity. English only."},"sprints":[{"id":"S0","name":"Free-stack baseline and accounts","goal":"Every free service exists and the host is ready. Nothing is built yet.","tasks":[{"id":"T001","title":"Record decisions D1-D10 in plan/DECISIONS.md","done":"File lists all 10 rows with the chosen answer (no domain, Windows host, strict anonymity, English only, email alerts).","status":"done"},{"id":"T002","title":"Create Cloudflare account (free) and store credentials in a password manager","done":"Dashboard reachable; credentials saved.","status":"done"},{"id":"T003","title":"Install Tailscale on the Windows host and sign in to the free personal plan","done":"tailscale status lists this PC as connected."},{"id":"T004","title":"Enable HTTPS certificates and Funnel in the Tailscale admin console","done":"DNS page shows HTTPS enabled; Access controls grants the funnel node attribute to this device.","status":"done"},{"id":"T005","title":"Create Cloudflare Pages project yvos-feedback and deploy a one-line index.html","done":"https://yvos-feedback.pages.dev returns 200.","status":"done"},{"id":"T006","title":"Create a Turnstile widget for yvos-feedback.pages.dev and store site + secret keys","done":"Widget is live; both keys recorded."},{"id":"T007","title":"Create private R2 bucket yvos-backups and a bucket-scoped API token","done":"rclone lsd lists the bucket (or skip is recorded as a known gap)."},{"id":"T008","title":"Create a free external uptime monitor, paused for now","done":"Monitor exists with the categories URL as its target."},{"id":"T009","title":"Confirm Docker Desktop runs Linux containers and record its licence status","done":"docker run --rm hello-world succeeds; licence note written down.","status":"done"},{"id":"T010","title":"Confirm Node 22, npm and git are installed on the host","done":"node -v, npm -v and git --version all print versions.","status":"done"}]},{"id":"S1","name":"Spikes (prove the free stack before building)","goal":"All five spikes pass. If one fails, we change the architecture here, not in week six.","tasks":[{"id":"T011","title":"Write spikes/echo/server.mjs: tiny HTTP server on 8099 echoing method, headers and body","done":"curl http://127.0.0.1:8099 returns the echo payload.","status":"done"},{"id":"T012","title":"Start the echo server and expose it with tailscale funnel on port 443","done":"Funnel prints a public https URL.","status":"done"},{"id":"T013","title":"Open the funnel URL from a phone on mobile data","done":"Response renders; X-Forwarded-For carries the phone's real public IP.","status":"done"},{"id":"T014","title":"Add spikes/echo/index.html: a 20-line page that POSTs JSON to the funnel URL","done":"Page posts and renders the echoed JSON.","status":"done"},{"id":"T015","title":"Deploy the echo page to Pages and repeat the POST from the phone","done":"Cross-origin POST returns 200.","status":"done"},{"id":"T016","title":"Verify the CORS preflight from the Pages origin","done":"OPTIONS returns the allow-origin header for https://yvos-feedback.pages.dev.","status":"done"},{"id":"T017","title":"Add Turnstile to the echo page and verify the token server-side with siteverify","done":"Good token passes; garbage token is rejected.","status":"done"},{"id":"T018","title":"Write the Spike 1 result into spikes/RESULTS.md","done":"Pass/fail plus exact URLs and config recorded.","status":"done"},{"id":"T019","title":"Scaffold spikes/strapi-probe with create-strapi-app (TypeScript, no install)","done":"Project builds locally.","status":"done"},{"id":"T020","title":"Write a minimal Dockerfile for the probe and run it with NODE_ENV=production","done":"Container starts and logs a listening server.","status":"done"},{"id":"T021","title":"Log in to http://localhost:1337/admin in production mode","done":"Admin panel loads and accepts login, or the failing cookie setting is documented.","status":"done"},{"id":"T022","title":"Put Nginx in front of the probe on 8081 and hit /_health","done":"/_health returns 204 and access logs show the forwarded client IP.","status":"done"},{"id":"T023","title":"Confirm admin login still works through the proxy","done":"Login succeeds through Nginx; proxy/cookie settings noted.","status":"done"},{"id":"T024","title":"Write the Spike 2 result into spikes/RESULTS.md","done":"Working config values recorded for reuse.","status":"done"},{"id":"T025","title":"Expose a header-dump server on tailnet port 8443 with tailscale serve","done":"A private https URL is printed.","status":"done"},{"id":"T026","title":"Open the 8443 URL from another tailnet device and inspect the identity headers","done":"Tailscale-User-Login is present with the signed-in account.","status":"done"},{"id":"T027","title":"Open the public 443 funnel URL and confirm no identity headers arrive","done":"Headers are absent, proving public traffic cannot impersonate a tailnet user.","status":"done"},{"id":"T028","title":"Send a forged Tailscale-User-Login header from outside the tailnet","done":"The forged value is stripped or ignored, so the header can be trusted behind Serve.","status":"done"},{"id":"T029","title":"Write the Spike 3 result into spikes/RESULTS.md","done":"Header names and trust rules recorded.","status":"done"},{"id":"T030","title":"Scaffold spikes/refine-probe with create refine-app (Vite + React + Ant Design)","done":"Dev server runs.","status":"done"},{"id":"T031","title":"Write a custom dataProvider getList against a static JSON fixture","done":"Table renders fixture rows.","status":"done"},{"id":"T032","title":"Add a minimal list and edit page to the probe","done":"Editing a row in the UI updates the fixture payload.","status":"done"},{"id":"T033","title":"Add an authProvider with login, check and getIdentity stubs","done":"Unauthenticated visits redirect to the login page.","status":"done"},{"id":"T034","title":"Record the Spike 4 effort estimate in spikes/RESULTS.md","done":"Hours estimated for the real provider, compared with the TDD assumption.","status":"done"},{"id":"T035","title":"Collect 5 real phone photos into spikes/images (one with GPS EXIF)","done":"exiftool or sharp metadata shows GPS on at least one file.","status":"done"},{"id":"T036","title":"Write spikes/images/strip.mjs: rotate, strip metadata, re-encode to WebP q80","done":"Script writes processed files.","status":"done"},{"id":"T037","title":"Assert the outputs carry no EXIF or GPS blocks","done":"sharp metadata reports no exif; file sizes drop substantially.","status":"done"},{"id":"T038","title":"Record the Spike 5 size-before/after table in spikes/RESULTS.md","done":"Typical photo lands under 500 KB after client resize plus server re-encode.","status":"done"}]},{"id":"S2","name":"Repository scaffold and shared contracts","goal":"One repo, one contract file that the backend and both frontends read.","tasks":[{"id":"T039","title":"git init and write .gitignore (env, node_modules, dist, backups, .tmp, uploads)","done":"git status shows no build or secret files.","status":"done"},{"id":"T040","title":"Add .dockerignore files at root and for backend, customer and admin","done":"Each context excludes .env, node_modules, dist and .tmp.","status":"done"},{"id":"T041","title":"Write .env.example for the free stack (no Cloudflare Access or tunnel vars)","done":"File lists DB, Strapi keys, Turnstile, tailnet origin, SMTP and retention values.","status":"done"},{"id":"T042","title":"Write README skeleton: ports, URLs, commands, forbidden commands","done":"README states 8080 public, 8081 admin, 1337 local Strapi admin.","status":"done"},{"id":"T043","title":"Create contracts/submission-rules.json with version and top-level shape","done":"File parses with JSON.parse.","status":"done"},{"id":"T044","title":"Add enums.type, enums.status and enums.priority to the contract","done":"Values match TDD section 11.2.","status":"done"},{"id":"T045","title":"Add enums.purchaseFrequency and enums.feedbackCategory","done":"Values match TDD section 11.2.","status":"done"},{"id":"T046","title":"Add the shared length-limits object","done":"productName 120, comments 2000, description 1000, brand 80.","status":"done"},{"id":"T047","title":"Add the missing_product validation row","done":"Required and optional fields match the TDD matrix.","status":"done"},{"id":"T048","title":"Add the product_suggestion validation row","done":"Required and optional fields match the TDD matrix.","status":"done"},{"id":"T049","title":"Add the product_feedback validation row","done":"Required and optional fields match the TDD matrix.","status":"done"},{"id":"T050","title":"Add the shopping_experience validation row","done":"Required and optional fields match the TDD matrix.","status":"done"},{"id":"T051","title":"Add the statusTransitions map","done":"Every transition shown in TDD 11.4 is present, including reopens.","status":"done"},{"id":"T052","title":"Add the sourceTags allow-list for QR tags","done":"Unknown src values can be rejected by a single lookup.","status":"done"},{"id":"T053","title":"Write contracts/schema.json describing the contract file","done":"Schema validates the contract.","status":"done"},{"id":"T054","title":"Write scripts/validate-contracts.mjs (shape, enum coverage, matrix completeness)","done":"Script exits non-zero on a broken contract.","status":"done"},{"id":"T055","title":"Run the validator and fix any findings","done":"node scripts/validate-contracts.mjs exits 0.","status":"done"},{"id":"T056","title":"Commit the scaffold and contracts","done":"One commit on main with a clear message."}]},{"id":"S3","name":"Local infrastructure (three containers)","goal":"postgres, strapi and gateway run healthy on the host with no cloud dependency.","tasks":[{"id":"T057","title":"Create docker-compose.yml with the project name and logging anchor","done":"docker compose config parses the file.","status":"done"},{"id":"T058","title":"Add the postgres service with healthcheck and memory limit","done":"Service starts and pg_isready passes.","status":"done"},{"id":"T059","title":"Add strapi environment part 1: database connection and Strapi keys","done":"Values read from .env variables only.","status":"done"},{"id":"T060","title":"Add strapi environment part 2: upload dir, CORS, Turnstile, tailnet origin","done":"No secret is hard-coded in the compose file.","status":"done"},{"id":"T061","title":"Add strapi volumes, localhost-only port and healthcheck","done":"127.0.0.1:1337 only; healthcheck defined.","status":"done"},{"id":"T062","title":"Add the gateway service publishing 127.0.0.1:8080 and 127.0.0.1:8081","done":"Compose validates; ports bound to loopback only.","status":"done"},{"id":"T063","title":"Add named volumes and the fixed-subnet bridge network","done":"Volumes are yvos_postgres_data and yvos_private_uploads."},{"id":"T064","title":"Write scripts/new-env.ps1 to generate .env from .env.example with 8 random secrets","done":"Running it produces a complete .env and refuses to overwrite an existing one.","status":"done"},{"id":"T065","title":"Write backend/Dockerfile build stage (node 22 + vips + build deps)","done":"Image builds past the dependency layer."},{"id":"T066","title":"Write backend/Dockerfile runtime stage: non-root, pre-created upload dir","done":"Container runs as node and owns /opt/app/private-uploads."},{"id":"T067","title":"Write gateway/Dockerfile skeleton: admin build stage plus nginx stage","done":"Placeholder build succeeds until admin exists."},{"id":"T068","title":"Create %UserProfile%\\.wslconfig with 4GB memory, 2 processors, 2GB swap","done":"wsl --shutdown then docker info shows the new limits."},{"id":"T069","title":"Disable sleep and set the High Performance power plan","done":"powercfg query shows sleep disabled."},{"id":"T070","title":"Create a Task Scheduler job at logon that runs docker compose up -d","done":"Job exists, runs with no window, and is set to retry on failure."},{"id":"T071","title":"Run docker compose config and fix every warning","done":"Command exits 0 with resolved values."},{"id":"T072","title":"First docker compose up -d --build for postgres and strapi","done":"Both containers reach healthy."},{"id":"T073","title":"Confirm docker compose ps shows all services healthy","done":"No container in restart loop."},{"id":"T074","title":"Pin the postgres, nginx and node image tags","done":"No floating tags remain in Dockerfiles or compose."},{"id":"T075","title":"Document the forbidden commands in README (down -v, Docker Desktop reset)","done":"Warning is visible at the top of the README."},{"id":"T076","title":"Commit the infrastructure","done":"Compose, Dockerfiles, scripts and README in one commit."}]},{"id":"S4","name":"Data model","goal":"All ten content types, extensions and indexes exist and Strapi boots clean.","tasks":[{"id":"T077","title":"Set draftAndPublish disabled for all content types","done":"New types have no draft state in admin."},{"id":"T078","title":"Write the Branch schema","done":"name, code (unique), active."},{"id":"T079","title":"Write the ProductCategory schema","done":"name, slug (unique), active, sortOrder."},{"id":"T080","title":"Write Submission part 1: reference, clientRequestId, type","done":"Both identifiers are unique in the schema."},{"id":"T081","title":"Write Submission part 2: productName, brand, category","done":"Length limits match the contract."},{"id":"T082","title":"Write Submission part 3: description, purchaseFrequency, rating, feedbackCategory, comments","done":"Enums reference the contract values."},{"id":"T083","title":"Write Submission part 4: status, priority, branch, demandGroup","done":"Relations and enums resolve in admin."},{"id":"T084","title":"Write Submission part 5: isSpam, source, normalizedName, matchProcessedAt","done":"Fields exist and default correctly."},{"id":"T085","title":"Write the SubmissionImage schema","done":"storagePath, mimeType, sizeBytes, width, height, sha256, removedAt, submission relation."},{"id":"T086","title":"Write the ProductDemandGroup schema","done":"canonicalName, normalizedName, brand, category, status, notes."},{"id":"T087","title":"Write the MatchSuggestion schema","done":"submission, demandGroup, score, status, reviewedBy, reviewedAt."},{"id":"T088","title":"Write the ManagementNote schema","done":"submission, author, body."},{"id":"T089","title":"Write the StatusHistory schema","done":"submission, fromStatus, toStatus, changedBy, reason."},{"id":"T090","title":"Write the AuditLog schema","done":"actor, action, entityType, entityId, summary."},{"id":"T091","title":"Write the ReferenceCounter schema","done":"year (unique) and lastValue."},{"id":"T092","title":"Add a migration enabling pg_trgm and unaccent","done":"Both extensions listed in psql \\dx after restart."},{"id":"T093","title":"Add the Submission index migration part 1 (status, type, priority, createdAt)","done":"Indexes visible in psql \\d submissions."},{"id":"T094","title":"Add the trigram index on normalizedName","done":"GIN trigram index exists and is used by a similarity query."},{"id":"T095","title":"Add the Submission index migration part 2 (category, branch, demandGroup, isSpam, matchProcessedAt)","done":"All listed indexes exist."},{"id":"T096","title":"Add the MatchSuggestion and StatusHistory indexes","done":"Both index sets exist."},{"id":"T097","title":"Bootstrap seed for the single pilot Branch","done":"One branch row exists after boot."},{"id":"T098","title":"Bootstrap seed for ProductCategory list","done":"Categories exist with slugs and sortOrder."},{"id":"T099","title":"Make both seeds idempotent","done":"Restarting does not duplicate rows."},{"id":"T100","title":"Verify tables and relations in psql","done":"Every content type has a table with expected columns."},{"id":"T101","title":"Commit the data model","done":"Schema, migrations and seeds in one commit."}]},{"id":"S5","name":"Intake API, workflow and manager auth","goal":"A submission can be created safely, references are unique, and managers can read it back.","tasks":[{"id":"T102","title":"Disable Strapi generated routes for Submission","done":"GET /api/submissions returns 404."},{"id":"T103","title":"Create the public route file for /api/public/categories","done":"Route resolves to our controller only."},{"id":"T104","title":"Implement the categories controller with Cache-Control 300","done":"Returns id, name, slug for active categories only."},{"id":"T105","title":"Write the contract loader service","done":"Contract is read and shape-checked once at boot."},{"id":"T106","title":"Validation helper: reject unknown and forbidden fields","done":"Extra property produces a 400 with details."},{"id":"T107","title":"Validation helper: required fields and length limits","done":"Boundary values at limit pass, over-limit fails with the field name."},{"id":"T108","title":"Validation helper: apply the per-type matrix","done":"Each of the four types enforces its own row."},{"id":"T109","title":"Turnstile verification service, fail closed","done":"Network error to Cloudflare rejects the submission."},{"id":"T110","title":"Honeypot handling with fake success","done":"Filled website field returns 201 and stores nothing."},{"id":"T111","title":"Validate the source tag against the allow-list","done":"Unknown src is dropped or rejected without failing the request."},{"id":"T112","title":"Reference generator using the ReferenceCounter row in a transaction","done":"Format YVOS-YYYY-NNNNNN and no gaps under load."},{"id":"T113","title":"Idempotency check on clientRequestId","done":"Replaying a request returns the original reference, no second row."},{"id":"T114","title":"Intake service skeleton with a single transaction boundary","done":"Every write happens inside one transaction."},{"id":"T115","title":"Intake: create Submission plus StatusHistory null to new","done":"One history row per created submission."},{"id":"T116","title":"Intake: set server-owned defaults (status, priority, branch, isSpam)","done":"Client-supplied values are ignored."},{"id":"T117","title":"Intake controller: multipart parsing with explicit limits","done":"Oversize parts are rejected before the service runs."},{"id":"T118","title":"Intake response and error envelope","done":"201 with reference and createdAt; errors match the documented shape."},{"id":"T119","title":"Write the shared error-code helper","done":"All error paths use the same helper."},{"id":"T120","title":"Status transition service using the contract map","done":"An illegal transition returns 400."},{"id":"T121","title":"Status history document middleware","done":"Any status change writes a history row, including edits from the Strapi admin panel."},{"id":"T122","title":"Register middlewares in the Strapi bootstrap","done":"Middleware runs on startup and logs registration."},{"id":"T123","title":"Priority rules: food_safety becomes urgent","done":"Matching category sets priority and marks the alert flag."},{"id":"T124","title":"Add the alert enqueue hook stub","done":"Hook is called after commit, never inside the transaction."},{"id":"T125","title":"Add the matcher enqueue hook stub","done":"New submissions queue for matching without blocking the response."},{"id":"T126","title":"Manager auth middleware: require the Tailscale identity header","done":"Missing header returns 403 on /api/manage/*."},{"id":"T127","title":"Manager auth middleware: optional email allow-list from env","done":"A non-listed identity is rejected when the list is set."},{"id":"T128","title":"Manager auth middleware: Strapi JWT plus Manager role","done":"Valid identity without a Manager role is rejected."},{"id":"T129","title":"Create the manage submissions list endpoint","done":"Returns flat JSON with documentId identifiers."},{"id":"T130","title":"Add list filters: type, status, priority, category, date range","done":"Each filter changes the result set correctly."},{"id":"T131","title":"Add list search, hasImages and isSpam filters","done":"q matches product name and comments only."},{"id":"T132","title":"Add pagination and sort to the list endpoint","done":"page, pageSize and sort behave as documented."},{"id":"T133","title":"Seed Manager role and its permissions","done":"Manager has no generated-route permissions, only custom routes."},{"id":"T134","title":"Harden bootstrap: public registration off, no public permissions","done":"Anonymous cannot read any content type."},{"id":"T135","title":"Test: validation matrix per type","done":"Four passing cases, each type's required set enforced."},{"id":"T136","title":"Test: forbidden and server-owned fields rejected","done":"status, priority, reference, branch, demandGroup and isSpam all rejected from clients."},{"id":"T137","title":"Test: idempotent retry and concurrent reference uniqueness","done":"Twenty parallel submissions yield twenty unique references."},{"id":"T138","title":"Test: permission matrix","done":"Anonymous is denied read, update and delete."},{"id":"T139","title":"Commit backend core","done":"Green tests plus one commit."}]},{"id":"S6","name":"Image pipeline","goal":"Only real, re-encoded, metadata-free images reach private storage.","tasks":[{"id":"T140","title":"Add file-type and sharp dependencies to the backend","done":"Both resolve inside the container."},{"id":"T141","title":"Write the magic-byte sniffing helper for jpeg, png and webp","done":"A renamed .txt is detected as not-an-image."},{"id":"T142","title":"Reject svg, gif and multi-frame files","done":"Each returns 415."},{"id":"T143","title":"Add the pixel-bomb guard","done":"A huge-dimension file is rejected before decode."},{"id":"T144","title":"Write the re-encode helper: rotate, strip metadata, output webp or jpeg","done":"Output has no EXIF block."},{"id":"T145","title":"Write the storage path helper YYYY/MM/uuid.ext","done":"Original filenames never touch disk."},{"id":"T146","title":"Implement atomic file write with cleanup on failure","done":"A forced failure leaves no file behind."},{"id":"T147","title":"Wire the pipeline into the intake service before commit","done":"Submission is not written until all images succeed."},{"id":"T148","title":"Create SubmissionImage rows with hash and dimensions","done":"Row values match the stored file."},{"id":"T149","title":"Enforce 3 files, 5MB per file and 12MB per request in both Nginx and Strapi","done":"Each limit returns the documented code."},{"id":"T150","title":"Implement the authenticated image stream endpoint","done":"A manager-only route returns the bytes."},{"id":"T151","title":"Set image response headers","done":"Content-Type, nosniff and private no-store are present."},{"id":"T152","title":"Implement image removal with audit logging","done":"File is deleted, removedAt set, AuditLog row written."},{"id":"T153","title":"Add the daily upload quota counter and 70 percent alert hook","done":"Counter increments and the hook fires at the threshold."},{"id":"T154","title":"Ignore client-supplied MIME and filenames entirely","done":"A spoofed Content-Type changes nothing."},{"id":"T155","title":"Test: GPS and EXIF removed from a real phone photo","done":"Processed file metadata contains no GPS."},{"id":"T156","title":"Test: polyglot and renamed non-image rejected or re-encoded","done":"No original bytes are served back."},{"id":"T157","title":"Test: oversize, too many files, and orphan cleanup","done":"No partial rows or files after failures."},{"id":"T158","title":"Test: unauthenticated image fetch fails","done":"401 or 403 with no bytes leaked."},{"id":"T159","title":"Commit the image pipeline","done":"All image tests green."}]},{"id":"S7","name":"Gateway and tailnet exposure","goal":"Exactly two public routes exist; the dashboard is reachable only inside the tailnet.","tasks":[{"id":"T160","title":"Write gateway/snippets/proxy.conf","done":"Forwarded headers set, timeouts defined."},{"id":"T161","title":"Write gateway/snippets/security-headers.conf","done":"CSP, nosniff, frame deny, referrer and permissions policies present."},{"id":"T162","title":"Write the template header: resolver, real IP trust from loopback, anonymous log format","done":"Direct callers cannot spoof the client IP."},{"id":"T163","title":"Define the three limit_req zones","done":"submit, login and manage zones exist."},{"id":"T164","title":"Public listener 8080: exact route for POST /api/public/submissions","done":"Only POST and OPTIONS allowed."},{"id":"T165","title":"Public listener: exact route for GET /api/public/categories","done":"Only GET and OPTIONS allowed."},{"id":"T166","title":"Public listener: everything else 404, unknown host 444","done":"/api/manage and /admin return 404 here."},{"id":"T167","title":"Admin listener 8081: login and me routes","done":"Only POST /api/auth/local and GET /api/users/me."},{"id":"T168","title":"Admin listener: manage routes and a catch-all 404 for /api/","done":"register, forgot-password and upload are blocked."},{"id":"T169","title":"Admin listener: static SPA locations with cache headers","done":"Hash assets are immutable; index.html is no-store."},{"id":"T170","title":"Admin listener: reject requests without Tailscale-User-Login","done":"Direct 8081 calls from the LAN get 403."},{"id":"T171","title":"Publish the public listener with tailscale funnel on 443","done":"Public URL serves the two routes and 404s everything else."},{"id":"T172","title":"Publish the admin listener with tailscale serve on 8443","done":"URL works from a tailnet device and is unreachable off-tailnet."},{"id":"T173","title":"Update compose to expose 8080 and 8081 inside the container","done":"Both listeners answer locally."},{"id":"T174","title":"Set CORS and CSP to the exact pages.dev and ts.net origins","done":"No wildcard origins remain anywhere."},{"id":"T175","title":"Write scripts/gateway-matrix-test.ps1 part 1: public assertions","done":"Script asserts the two 200s and the blocked paths."},{"id":"T176","title":"Matrix test part 2: admin assertions","done":"Script asserts login route and blocked API paths."},{"id":"T177","title":"Matrix test part 3: unknown path and missing-identity checks","done":"Script exits non-zero on any deviation."},{"id":"T178","title":"Run the matrix test until green","done":"All assertions pass against the live stack."},{"id":"T179","title":"Confirm Turnstile siteverify sees the real client IP through the funnel","done":"Cloudflare returns success for a token generated on a phone."},{"id":"T180","title":"Confirm the submit rate limit returns 429 after a burst","done":"Eleventh request in a minute is limited."},{"id":"T181","title":"Write the tailnet onboarding note for managers (install, sign in, accept invite)","done":"Note is in README and takes under five minutes to follow."},{"id":"T182","title":"Commit the gateway configuration","done":"Gateway files, matrix test and notes committed."}]},{"id":"S8","name":"Customer portal","goal":"Four mobile flows capture a submission end to end, on a real phone, on a weak network.","tasks":[{"id":"T183","title":"Scaffold customer/ with Vite, React and TypeScript","done":"npm run dev serves a page."},{"id":"T184","title":"Add react-hook-form and a contract import alias","done":"Importing the contract from customer/ type-checks."},{"id":"T185","title":"Write base styles and design tokens, mobile first","done":"Layout is readable at 360px wide."},{"id":"T186","title":"Set up routes: landing, submit by type, confirmation","done":"All four type routes render a placeholder."},{"id":"T187","title":"Write the API client with timeout and error mapping","done":"Each documented status maps to a message."},{"id":"T188","title":"Categories loader with localStorage cache","done":"Second visit renders before the network resolves."},{"id":"T189","title":"Add the bundled fallback category list","done":"Offline first visit still lets the user pick a category."},{"id":"T190","title":"Build the landing page with four choice cards","done":"Each card routes to its form."},{"id":"T191","title":"Build the form shell: heading, progress, back, submit","done":"Shell is reusable across all four types."},{"id":"T192","title":"Write the rules adapter mapping the matrix to react-hook-form","done":"Changing the contract changes validation without code edits."},{"id":"T193","title":"missing_product form fields","done":"Fields and requirements match its matrix row."},{"id":"T194","title":"product_suggestion form fields","done":"Fields and requirements match its matrix row."},{"id":"T195","title":"product_feedback form fields","done":"Fields and requirements match its matrix row."},{"id":"T196","title":"shopping_experience form fields","done":"Fields and requirements match its matrix row."},{"id":"T197","title":"Conditional field rendering and hidden-field clearing","done":"Switching type never submits a forbidden field."},{"id":"T198","title":"Character counters and inline error messages","done":"Errors appear next to the field and are announced."},{"id":"T199","title":"Image picker capped at three files","done":"Fourth file is refused with a message."},{"id":"T200","title":"Client-side resize and compress to 1600px q0.8","done":"A 5MB photo uploads under 500KB."},{"id":"T201","title":"Thumbnails, remove buttons and the no-people warning copy","done":"Removing a thumbnail frees the slot."},{"id":"T202","title":"Integrate the Turnstile widget","done":"Token is present at submit time."},{"id":"T203","title":"Handle Turnstile expiry and re-challenge on retry","done":"Waiting out the token still allows a successful submit."},{"id":"T204","title":"Add the honeypot field, hidden from users and screen readers","done":"Field is aria-hidden and skipped in tab order."},{"id":"T205","title":"Generate clientRequestId once per form and reuse it on retry","done":"Two submits of the same form produce one submission."},{"id":"T206","title":"Persist the draft in localStorage","done":"Reloading restores fields and thumbnails."},{"id":"T207","title":"Detect offline and show the retry message","done":"Form keeps the draft and explains what happened."},{"id":"T208","title":"Wire the submit flow and 201 handling","done":"Success routes to confirmation with the reference."},{"id":"T209","title":"Build the confirmation screen","done":"Shows the reference, a short thank-you and a done button."},{"id":"T210","title":"Add the duplicate-submit guard","done":"Button disables while in flight."},{"id":"T211","title":"Add the privacy notice page and consent line","done":"Link is reachable from every form."},{"id":"T212","title":"Capture and validate the ?src= QR tag","done":"Unknown values are ignored client-side and rejected server-side."},{"id":"T213","title":"Map every error status to a helpful message","done":"400, 403, 413, 415, 429 and 503 each have distinct copy."},{"id":"T214","title":"Accessibility pass: labels, focus order, landmarks","done":"Tab order matches visual order on all four forms."},{"id":"T215","title":"Contrast and focus-visible pass","done":"All text meets WCAG AA contrast."},{"id":"T216","title":"Run axe on all four forms and fix findings","done":"Zero serious or critical violations."},{"id":"T217","title":"Write customer/public/_headers with the final CSP","done":"CSP allows only pages.dev static assets, the Ts.net API and Turnstile."},{"id":"T218","title":"Build and deploy to Pages with wrangler","done":"Live pages.dev URL serves the new build."},{"id":"T219","title":"Test on a real phone over mobile data","done":"A full submission succeeds and shows a reference."},{"id":"T220","title":"Test on throttled 3G and check bundle size","done":"First meaningful paint under three seconds on Slow 3G."},{"id":"T221","title":"Respect prefers-color-scheme","done":"Text remains readable in both schemes."},{"id":"T222","title":"Fix the round-one findings","done":"No open blocker from the phone tests."},{"id":"T223","title":"Commit and note the deploy command in the README","done":"Portal commit merged; deploy steps documented."}]},{"id":"S9","name":"Dashboard operations","goal":"A manager can log in, triage, and act on submissions from a phone or laptop.","tasks":[{"id":"T224","title":"Scaffold admin/ with Vite, React, Refine and Ant Design","done":"Dev server runs with the Refine shell."},{"id":"T225","title":"Custom dataProvider: getList","done":"Table loads real submissions."},{"id":"T226","title":"Custom dataProvider: getOne","done":"Detail request returns a flat record."},{"id":"T227","title":"Custom dataProvider: create and update","done":"Edits persist through the manage routes."},{"id":"T228","title":"Custom method wrapper for status, notes and merges","done":"Non-CRUD calls return parsed data."},{"id":"T229","title":"authProvider: login against Strapi users","done":"Valid credentials set the session."},{"id":"T230","title":"authProvider: check, getIdentity and logout","done":"Refresh keeps the session; logout clears it."},{"id":"T231","title":"authProvider: checkError redirects on 401","done":"Expired token returns to login."},{"id":"T232","title":"Write the httpClient with JWT and the admin base URL","done":"No absolute API URLs are hard-coded outside it."},{"id":"T233","title":"Build the app shell, layout and routes","done":"All planned pages are reachable in the sidebar."},{"id":"T234","title":"Build the login page","done":"Error states for wrong credentials are shown."},{"id":"T235","title":"Submissions list columns","done":"Reference, type, status, priority, created and category visible."},{"id":"T236","title":"List filters: type, status, priority, category, date range","done":"Filters combine correctly."},{"id":"T237","title":"Search plus hasImages and isSpam filters","done":"Search matches product name and comments."},{"id":"T238","title":"Sort and pagination wiring","done":"Server-side page and sort reflected in the URL."},{"id":"T239","title":"Detail drawer: fields panel","done":"All captured fields render as text, never as HTML."},{"id":"T240","title":"Detail drawer: image thumbnails","done":"Images load for authorised users only."},{"id":"T241","title":"Authenticated blob image viewer","done":"Full-size image opens without exposing a public URL."},{"id":"T242","title":"Detail drawer: status history timeline","done":"Every transition shows actor, time and reason."},{"id":"T243","title":"Notes list and composer","done":"A new note appears without a full reload."},{"id":"T244","title":"Status change dialog limited to allowed transitions","done":"Illegal target statuses are not offered."},{"id":"T245","title":"Priority change control","done":"Change persists and is audit-logged."},{"id":"T246","title":"Spam toggle with confirmation","done":"Spam submissions hide from default lists."},{"id":"T247","title":"Error toasts and empty states","done":"No blank screens on failure."},{"id":"T248","title":"Loading skeletons","done":"Lists and drawers show structure while loading."},{"id":"T249","title":"Role gate for Manager only","done":"Non-manager accounts see no manage routes."},{"id":"T250","title":"Audit the dashboard for raw HTML rendering of customer text","done":"No dangerouslySetInnerHTML anywhere in the app."},{"id":"T251","title":"Build the admin into the gateway image","done":"Gateway serves the built SPA from the image."},{"id":"T252","title":"Deploy and smoke test through the 8443 tailnet URL","done":"Login, list, detail and status change all work."},{"id":"T253","title":"Commit the dashboard operations pages","done":"One commit, README updated with the admin URL."}]},{"id":"S10","name":"Insights: demand, matching, analytics, export","goal":"Managers see what customers want, with human confirmation and safe exports.","tasks":[{"id":"T254","title":"Demand groups list endpoint","done":"Returns groups with computed counts."},{"id":"T255","title":"Demand groups create and edit endpoints","done":"Canonical name changes update normalizedName."},{"id":"T256","title":"Demand group merge endpoint","done":"Submissions move and the source group is marked merged."},{"id":"T257","title":"Normalisation service for product names and brands","done":"Accents, punctuation, casing and size tokens are handled."},{"id":"T258","title":"Matcher job: fetch candidates with pg_trgm similarity","done":"Only unprocessed missing_product and product_suggestion rows are scanned."},{"id":"T259","title":"Scoring with brand and category boosts","done":"Same brand and category rank above string-only matches."},{"id":"T260","title":"Create up to three MatchSuggestion rows","done":"Each row stores its score and status suggested."},{"id":"T261","title":"Set matchProcessedAt and register the cron","done":"Job runs on schedule and does not re-process rows."},{"id":"T262","title":"Match suggestion queue endpoint","done":"Returns pending suggestions with compared text."},{"id":"T263","title":"Confirm suggestion endpoint","done":"Submission joins the group and the suggestion is marked confirmed."},{"id":"T264","title":"Reject suggestion endpoint","done":"Suggestion is marked rejected and never re-suggested automatically."},{"id":"T265","title":"Create-new-group from a suggestion","done":"New group created, submission attached, suggestion confirmed."},{"id":"T266","title":"Test the Milo fixture set","done":"Milo cereal, Milo drink and Milo powder behave as designed."},{"id":"T267","title":"Test that nothing is ever auto-merged","done":"No code path merges without a reviewer."},{"id":"T268","title":"Analytics overview endpoint","done":"Counts by type, status and priority plus 30-day trend."},{"id":"T269","title":"Analytics products endpoint","done":"Ranked demand with weekly trend."},{"id":"T270","title":"Analytics feedback endpoint","done":"Rating distribution and top feedback categories."},{"id":"T271","title":"Demand page: ranked list and trend","done":"Ordering matches the API."},{"id":"T272","title":"Match review queue UI with side-by-side scores","done":"Confirm, reject and create-new all work from the UI."},{"id":"T273","title":"Merge and split controls","done":"Merging groups keeps counts consistent."},{"id":"T274","title":"Feedback analysis page with charts","done":"Charts render from the feedback endpoint."},{"id":"T275","title":"Overview page KPIs and 30-day trend","done":"Numbers reconcile with the submissions list."},{"id":"T276","title":"CSV export endpoint","done":"Honours the date range and the manager role."},{"id":"T277","title":"CSV formula-injection sanitisation","done":"Cells starting with = + - @ tab or CR are prefixed."},{"id":"T278","title":"Export row limit and audit log entry","done":"Export is capped and recorded in AuditLog."},{"id":"T279","title":"Reports page with date range and download","done":"File opens cleanly in Excel."},{"id":"T280","title":"Test export injection neutralisation","done":"A crafted product name cannot execute in a spreadsheet."},{"id":"T281","title":"Category settings page, disable and reorder only","done":"No delete action exists in the UI."},{"id":"T282","title":"Audit log viewer page","done":"Filter by actor, action and date."},{"id":"T283","title":"Commit the insights milestone","done":"All insight tests green."}]},{"id":"S11","name":"Operations and hardening","goal":"Backups restore for real, alerts fire, retention runs, and the security checklist is signed off.","tasks":[{"id":"T284","title":"backup.ps1 part 1: paths, timestamp and error handling","done":"Script creates the backups folder and fails loudly."},{"id":"T285","title":"backup.ps1 part 2: pg_dump via docker exec and docker cp","done":"Dump file is non-trivial in size and restorable."},{"id":"T286","title":"backup.ps1 part 3: uploads tar via a read-only volume","done":"Archive lists the expected upload files."},{"id":"T287","title":"backup.ps1 part 4: encrypted offsite copy","done":"Remote listing shows the encrypted object, or the skip is documented."},{"id":"T288","title":"backup.ps1 part 5: prune older than 14 days with logging","done":"Run leaves exactly the expected files."},{"id":"T289","title":"Schedule the nightly backup task","done":"Task Scheduler shows last run success."},{"id":"T290","title":"restore.ps1 part 1: stop strapi and gateway only","done":"Database container stays up."},{"id":"T291","title":"restore.ps1 part 2: pg_restore clean and if-exists","done":"Restored tables match the dump."},{"id":"T292","title":"restore.ps1 part 3: extract uploads back into the volume","done":"Image files are readable after restore."},{"id":"T293","title":"restore.ps1 part 4: start services and smoke test","done":"Sample submissions with images open in the dashboard."},{"id":"T294","title":"Run the full restore drill and time it","done":"Documented end-to-end time under target."},{"id":"T295","title":"Write the restore runbook in the README","done":"A second person could follow it unaided."},{"id":"T296","title":"Retention job: expired images","done":"Images past the image retention window are removed with their files."},{"id":"T297","title":"Retention job: old submissions","done":"Submissions past the submission window are anonymised or deleted."},{"id":"T298","title":"Retention job: spam purge","done":"Spam older than the spam window is removed."},{"id":"T299","title":"Retention job: audit log vacuum","done":"Audit rows beyond policy are pruned."},{"id":"T300","title":"Add and test a dry-run flag for retention","done":"Dry run reports counts and deletes nothing."},{"id":"T301","title":"Urgent email alert on food_safety submissions","done":"Email arrives within a minute of submission."},{"id":"T302","title":"Keep free text out of alert emails","done":"Email contains reference, type and priority only."},{"id":"T303","title":"Optional daily digest toggle","done":"Disabled by default and documented."},{"id":"T304","title":"Activate the external uptime monitor on the categories route","done":"Monitor reports up and alerts on failure."},{"id":"T305","title":"Add a host and tailnet down alert","done":"Stopping the funnel triggers an alert."},{"id":"T306","title":"Disk usage monitor with a 70 percent alert","done":"Threshold alert fires in testing."},{"id":"T307","title":"Log redaction review","done":"No IP addresses or customer text in Nginx or Strapi logs."},{"id":"T308","title":"Write scripts/smoke-test.ps1","done":"Checks health, categories, a test submission and an image round trip."},{"id":"T309","title":"Write scripts/deploy.ps1: backup, build, up, test","done":"One command performs a safe deploy."},{"id":"T310","title":"Pin every image by digest","done":"docker compose config shows digests, not tags."},{"id":"T311","title":"Strapi hardening checklist pass","done":"Registration off, CORS locked, body limits set, poweredBy removed, telemetry off."},{"id":"T312","title":"Confirm CORS allows only the pages.dev origin","done":"Other origins fail the preflight."},{"id":"T313","title":"Set and verify the short JWT expiry","done":"Token expiry observed in testing."},{"id":"T314","title":"Security header review on both frontends","done":"CSP, frame and referrer policies verified live."},{"id":"T315","title":"Threat-model walkthrough against TDD section 16","done":"Each control marked implemented or accepted-risk."},{"id":"T316","title":"Write the k6 load test script for the submit endpoint","done":"Script runs a burst scenario locally."},{"id":"T317","title":"Run the burst test and tune the rate limits","done":"Limits block abuse without blocking normal shoppers."},{"id":"T318","title":"Commit the operations milestone","done":"Scripts, docs and config committed."}]},{"id":"S12","name":"Pilot launch","goal":"One store, live QR codes, a rehearsed plan for the first two weeks.","tasks":[{"id":"T319","title":"Generate QR codes per aisle with src tags","done":"Each code resolves to the portal with the right src."},{"id":"T320","title":"Design the A5 poster with the privacy line","done":"Poster is legible at two metres and mentions no-people photos."},{"id":"T321","title":"Seed the final categories and feedback categories","done":"Store management signs off the list."},{"id":"T322","title":"Write the manager onboarding guide","done":"Covers tailnet install, login and the daily triage routine."},{"id":"T323","title":"Privacy notice legal checkpoint","done":"Applicable data-protection law identified and notice approved."},{"id":"T324","title":"Write the two-week review template","done":"Metrics, questions and go/no-go criteria listed."},{"id":"T325","title":"End-to-end rehearsal: phone to dashboard to export","done":"One submission travels the whole path unassisted."},{"id":"T326","title":"Accessibility audit on a real low-end Android","done":"All four flows usable with TalkBack."},{"id":"T327","title":"Offline drill: stop the funnel mid-submission","done":"Draft survives and the retry message is accurate."},{"id":"T328","title":"Reboot drill","done":"Everything returns unattended after a Windows restart."},{"id":"T329","title":"Final backup and restore drill before launch","done":"Dated drill record stored with the runbook."},{"id":"T330","title":"Go/no-go checklist","done":"Every M0-M7 acceptance criterion ticked or waived in writing."},{"id":"T331","title":"Launch and verify the first real submission","done":"QR scan from the shop floor reaches the dashboard."},{"id":"T332","title":"Schedule the post-pilot migration decision","done":"Calendar entry with the TDD section 5.2 options attached."}]}]};
+const COLS = ["backlog", "ready", "doing", "blocked", "done"];
+const COL_LABEL = { backlog: "Backlog", ready: "Ready", doing: "In progress", blocked: "Blocked", done: "Done" };
+const STORE_KEY = "yvos-sprint-board-v1";
+const THEME_KEY = "yvos-sprint-board-theme";
+
+const allSprints = DATA.sprints;
+allSprints.forEach(s => s.tasks.forEach(t => { t.sprint = s.id; }));
+const allTasks = allSprints.flatMap(s => s.tasks);
+const taskById = Object.fromEntries(allTasks.map(t => [t.id, t]));
+
+let state = { status: {}, collapsed: {} };
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) state = Object.assign(state, JSON.parse(raw));
+} catch (e) { /* ignore corrupt state */ }
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function statusOf(id) { return state.status[id] || (taskById[id] && taskById[id].status) || "backlog"; }
+function setStatus(id, col) {
+  state.status[id] = col;
+  save();
+  render();
+}
+
+const el = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function matches(t) {
+  const q = el("#q").value.trim().toLowerCase();
+  const sprint = el("#sprintFilter").value;
+  const status = el("#statusFilter").value;
+  const hideDone = el("#hideDone").checked;
+  const s = statusOf(t.id);
+  if (sprint && t.sprint !== sprint) return false;
+  if (status && s !== status) return false;
+  if (hideDone && s === "done") return false;
+  if (q) {
+    const hay = (t.id + " " + t.title + " " + t.done + " " + t.sprint).toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+function sprintStats(sprint) {
+  const total = sprint.tasks.length;
+  const done = sprint.tasks.filter(t => statusOf(t.id) === "done").length;
+  return { total, done, pct: total ? Math.round(done / total * 100) : 0, mins: total * DATA.meta.minutesPerTask };
+}
+
+function card(t) {
+  const col = statusOf(t.id);
+  const i = COLS.indexOf(col);
+  const prev = i > 0 ? COLS[i - 1] : null;
+  const next = i < COLS.length - 1 ? COLS[i + 1] : null;
+  return `
+    <article class="card" data-id="${t.id}" data-col="${col}" draggable="true" tabindex="0"
+             aria-label="${esc(t.id + ": " + t.title)}">
+      <div class="cid"><span>${t.id}</span><span class="mins">${DATA.meta.minutesPerTask}m</span></div>
+      <p class="ct">${esc(t.title)}</p>
+      <p class="cd"><b>Done when:</b> ${esc(t.done)}</p>
+      <div class="move">
+        ${prev ? `<button type="button" data-move="${prev}" title="Move to ${COL_LABEL[prev]}">◀</button>` : `<button type="button" disabled>◀</button>`}
+        ${next ? `<button type="button" data-move="${next}" title="Move to ${COL_LABEL[next]}">▶</button>` : `<button type="button" disabled>▶</button>`}
+      </div>
+    </article>`;
+}
+
+function render() {
+  const board = el("#board");
+  const scrollY = window.scrollY;
+  const collapseAll = el("#collapseAll").checked;
+  const sprintFilter = el("#sprintFilter").value;
+
+  board.innerHTML = allSprints
+    .filter(s => !sprintFilter || s.id === sprintFilter)
+    .map(s => {
+      const st = sprintStats(s);
+      const collapsed = collapseAll || state.collapsed[s.id] === true;
+      const visible = s.tasks.filter(matches);
+      const colsHtml = collapsed ? "" : `
+        <div class="cols">
+          ${COLS.map(c => {
+            const items = visible.filter(t => statusOf(t.id) === c);
+            return `<section class="col" data-col="${c}" data-sprint="${s.id}" aria-label="${COL_LABEL[c]}">
+              <div class="ch"><b>${COL_LABEL[c]}</b><em>${items.length}</em></div>
+              ${items.map(card).join("") || `<div class="empty">—</div>`}
+            </section>`;
+          }).join("")}
+        </div>`;
+      return `
+        <section class="sprint" data-sprint="${s.id}">
+          <div class="head">
+            <span class="sid">${s.id}</span>
+            <span class="sname">${esc(s.name)}</span>
+            <span class="sgoal">${esc(s.goal)}</span>
+            <span class="sprog">
+              <span class="bar"><i style="width:${st.pct}%"></i></span>
+              <span>${st.done}/${st.total} · ${(st.mins / 60).toFixed(1)}h</span>
+            </span>
+            <button class="toggle" data-toggle="${s.id}" aria-expanded="${!collapsed}" title="${collapsed ? "Expand" : "Collapse"}">${collapsed ? "▸" : "▾"}</button>
+          </div>
+          ${colsHtml}
+        </section>`;
+    })
+    .join("");
+
+  const total = allTasks.length;
+  const done = allTasks.filter(t => statusOf(t.id) === "done").length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  el("#statTotal").textContent = total;
+  el("#statDone").textContent = done;
+  el("#statHours").textContent = ((total - done) * DATA.meta.minutesPerTask / 60).toFixed(1);
+  el("#statPct").textContent = pct + "%";
+  el("#overallBar").style.width = pct + "%";
+
+  window.scrollTo(0, scrollY);
+}
+
+function initMeta() {
+  const total = allTasks.length;
+  el("#metaLine").textContent =
+    `${allSprints.length} sprints · ${total} tasks · ≈ ${(total * DATA.meta.minutesPerTask / 60).toFixed(1)} focused hours · ${DATA.meta.stack}`;
+  const sel = el("#sprintFilter");
+  allSprints.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s.id; o.textContent = `${s.id} — ${s.name}`;
+    sel.appendChild(o);
+  });
+}
+
+/* ---- interactions ---- */
+el("#q").addEventListener("input", render);
+el("#sprintFilter").addEventListener("change", render);
+el("#statusFilter").addEventListener("change", render);
+el("#hideDone").addEventListener("change", render);
+el("#collapseAll").addEventListener("change", render);
+el("#expandAll").addEventListener("click", () => {
+  state.collapsed = {};
+  el("#collapseAll").checked = false;
+  save(); render();
+});
+el("#resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all card positions and counts to Backlog? This cannot be undone.")) return;
+  state = { status: {}, collapsed: {} };
+  save(); render();
+});
+el("#exportState").addEventListener("click", () => {
+  const payload = { project: DATA.meta.project, exportedAt: new Date().toISOString(), status: state.status };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "yvos-sprint-progress-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+el("#themeBtn").addEventListener("click", () => {
+  const order = ["auto", "light", "dark"];
+  const cur = document.documentElement.getAttribute("data-theme") || "auto";
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  if (next === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+});
+(function initTheme() {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    if (t && t !== "auto") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+
+document.addEventListener("click", (e) => {
+  const toggle = e.target.closest("[data-toggle]");
+  if (toggle) {
+    const id = toggle.dataset.toggle;
+    el("#collapseAll").checked = false;
+    state.collapsed[id] = !(state.collapsed[id] === true);
+    save(); render();
+    return;
+  }
+  const mv = e.target.closest("[data-move]");
+  if (mv) {
+    const cardEl = mv.closest(".card");
+    setStatus(cardEl.dataset.id, mv.dataset.move);
+  }
+});
+
+/* drag and drop */
+let dragId = null;
+document.addEventListener("dragstart", (e) => {
+  const c = e.target.closest(".card");
+  if (!c) return;
+  dragId = c.dataset.id;
+  c.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move";
+  try { e.dataTransfer.setData("text/plain", dragId); } catch (err) {}
+});
+document.addEventListener("dragend", (e) => {
+  const c = e.target.closest(".card");
+  if (c) c.classList.remove("dragging");
+  dragId = null;
+  document.querySelectorAll(".col.over").forEach(x => x.classList.remove("over"));
+});
+document.addEventListener("dragover", (e) => {
+  const col = e.target.closest(".col");
+  if (!col || !dragId) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  document.querySelectorAll(".col.over").forEach(x => x !== col && x.classList.remove("over"));
+  col.classList.add("over");
+});
+document.addEventListener("dragleave", (e) => {
+  const col = e.target.closest(".col");
+  if (col && !col.contains(e.relatedTarget)) col.classList.remove("over");
+});
+document.addEventListener("drop", (e) => {
+  const col = e.target.closest(".col");
+  if (!col) return;
+  e.preventDefault();
+  col.classList.remove("over");
+  const id = dragId || e.dataTransfer.getData("text/plain");
+  if (id && taskById[id]) setStatus(id, col.dataset.col);
+});
+
+/* keyboard: arrows move a focused card */
+document.addEventListener("keydown", (e) => {
+  const c = e.target.closest(".card");
+  if (!c) return;
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const i = COLS.indexOf(statusOf(c.dataset.id));
+  const j = e.key === "ArrowRight" ? Math.min(COLS.length - 1, i + 1) : Math.max(0, i - 1);
+  if (i !== j) { e.preventDefault(); setStatus(c.dataset.id, COLS[j]); }
+});
+
+initMeta();
+render();
+</script>
+</body>
+</html>

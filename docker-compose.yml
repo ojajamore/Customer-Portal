@@ -1,0 +1,143 @@
+name: yvos
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  logging: *default-logging
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: yvos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-voice_shelves}
+      POSTGRES_USER: ${POSTGRES_USER:-voice_shelves}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+      TZ: ${TZ:-Europe/London}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 1g
+    <<: *hardening
+    networks: [app-network]
+
+  strapi:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: yvos-strapi
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 1337
+      TZ: ${TZ:-Europe/London}
+
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${POSTGRES_DB:-voice_shelves}
+      DATABASE_USERNAME: ${POSTGRES_USER:-voice_shelves}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+
+      APP_KEYS: ${STRAPI_APP_KEYS:?Set STRAPI_APP_KEYS}
+      API_TOKEN_SALT: ${STRAPI_API_TOKEN_SALT:?Set STRAPI_API_TOKEN_SALT}
+      ADMIN_JWT_SECRET: ${STRAPI_ADMIN_JWT_SECRET:?Set STRAPI_ADMIN_JWT_SECRET}
+      TRANSFER_TOKEN_SALT: ${STRAPI_TRANSFER_TOKEN_SALT:?Set STRAPI_TRANSFER_TOKEN_SALT}
+      JWT_SECRET: ${STRAPI_JWT_SECRET:?Set STRAPI_JWT_SECRET}
+      ENCRYPTION_KEY: ${STRAPI_ENCRYPTION_KEY:?Set STRAPI_ENCRYPTION_KEY}
+
+      PRIVATE_UPLOAD_DIR: /opt/app/private-uploads
+      CORS_ORIGINS: ${PORTAL_ORIGIN:?Set PORTAL_ORIGIN}
+      TAILNET_ORIGIN: ${PUBLIC_API_ORIGIN:?Set PUBLIC_API_ORIGIN}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:?Set ADMIN_ORIGIN}
+
+      TAILSCALE_IDENTITY_HEADER: ${TAILSCALE_IDENTITY_HEADER:-Tailscale-User-Login}
+      REQUIRE_TAILSCALE_IDENTITY: ${REQUIRE_TAILSCALE_IDENTITY:-true}
+      MANAGER_EMAILS: ${MANAGER_EMAILS:?Set MANAGER_EMAILS}
+
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?Set TURNSTILE_SECRET_KEY}
+
+      MAX_IMAGES_PER_SUBMISSION: ${MAX_IMAGES_PER_SUBMISSION:-3}
+      MAX_IMAGE_MB: ${MAX_IMAGE_MB:-5}
+      MAX_REQUEST_MB: ${MAX_REQUEST_MB:-12}
+      UPLOAD_DAILY_CAP_MB: ${UPLOAD_DAILY_CAP_MB:-200}
+      DISK_BUDGET_MB: ${DISK_BUDGET_MB:-5120}
+
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+    volumes:
+      - private_uploads:/opt/app/private-uploads
+    ports:
+      - "127.0.0.1:1337:1337"        # local Strapi admin only; never tunnelled
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "require('http').get('http://127.0.0.1:1337/_health',
+          r=>process.exit(r.statusCode<400?0:1)).on('error',()=>process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    mem_limit: 1536m
+    <<: *hardening
+    networks: [app-network]
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: yvos-gateway
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/London}
+      NGINX_ENVSUBST_FILTER: ^(PUBLIC_API_ORIGIN|ADMIN_ORIGIN|PORTAL_ORIGIN)
+      PUBLIC_API_ORIGIN: ${PUBLIC_API_ORIGIN:?Set PUBLIC_API_ORIGIN}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:?Set ADMIN_ORIGIN}
+      PORTAL_ORIGIN: ${PORTAL_ORIGIN:?Set PORTAL_ORIGIN}
+    ports:
+      - "127.0.0.1:8080:8080"        # public allow-list, reached by Tailscale Funnel on 443
+      - "127.0.0.1:8081:8081"        # admin allow-list, reached by Tailscale Serve on 8443
+    depends_on:
+      strapi:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    mem_limit: 256m
+    <<: *hardening
+    networks: [app-network]
+
+volumes:
+  postgres_data:
+    name: yvos_postgres_data
+  private_uploads:
+    name: yvos_private_uploads
+
+networks:
+  app-network:
+    driver: bridge

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Voice, Our Shelves — Sprint Board</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --panel-2: #f1f3f6;
+    --ink: #14181f;
+    --ink-2: #5a6472;
+    --ink-3: #8b95a3;
+    --line: #e2e6ec;
+    --accent: #2f5bd7;
+    --accent-soft: #e8eefc;
+    --backlog: #8b95a3;
+    --ready: #2f5bd7;
+    --doing: #c47a00;
+    --blocked: #c0392b;
+    --done: #1c7c4a;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.1);
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1116;
+      --panel: #161b22;
+      --panel-2: #1c222b;
+      --ink: #e6edf3;
+      --ink-2: #9aa5b1;
+      --ink-3: #6e7887;
+      --line: #262d36;
+      --accent: #6f9bff;
+      --accent-soft: #1a2436;
+      --backlog: #6e7887;
+      --ready: #6f9bff;
+      --doing: #e0a33a;
+      --blocked: #ef6b5a;
+      --done: #46b97a;
+      --shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  [data-theme="dark"] {
+    --bg: #0e1116; --panel: #161b22; --panel-2: #1c222b; --ink: #e6edf3;
+    --ink-2: #9aa5b1; --ink-3: #6e7887; --line: #262d36; --accent: #6f9bff;
+    --accent-soft: #1a2436; --backlog: #6e7887; --ready: #6f9bff;
+    --doing: #e0a33a; --blocked: #ef6b5a; --done: #46b97a;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+  [data-theme="light"] {
+    --bg: #f6f7f9; --panel: #ffffff; --panel-2: #f1f3f6; --ink: #14181f;
+    --ink-2: #5a6472; --ink-3: #8b95a3; --line: #e2e6ec; --accent: #2f5bd7;
+    --accent-soft: #e8eefc; --backlog: #8b95a3; --ready: #2f5bd7;
+    --doing: #c47a00; --blocked: #c0392b; --done: #1c7c4a;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1600px; margin: 0 auto; padding: 20px 20px 80px; }
+
+  header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+  .title h1 { margin: 0 0 4px; font-size: 21px; letter-spacing: -.3px; }
+  .title p { margin: 0; color: var(--ink-2); font-size: 12.5px; }
+  .title .stack { margin-top: 6px; color: var(--ink-3); font-size: 11.5px; max-width: 760px; }
+
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 9px 13px; min-width: 92px; box-shadow: var(--shadow);
+  }
+  .stat .k { font-size: 10px; text-transform: uppercase; letter-spacing: .7px; color: var(--ink-3); }
+  .stat .v { font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  .bar { height: 7px; background: var(--panel-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--done); transition: width .25s ease; }
+
+  .toolbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 0; margin-bottom: 16px;
+  }
+  .toolbar input[type="search"], .toolbar select {
+    background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; outline: none;
+  }
+  .toolbar input[type="search"] { min-width: 240px; flex: 1 1 240px; max-width: 380px; }
+  .toolbar input[type="search"]:focus, .toolbar select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .btn {
+    background: var(--panel); color: var(--ink-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 11px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); color: #fff; }
+  .spacer { flex: 1; }
+  .chk { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12.5px; user-select: none; cursor: pointer; }
+
+  .sprint { margin: 0 0 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
+  .sprint > .head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 13px 16px; background: var(--panel-2); border-bottom: 1px solid var(--line); }
+  .sprint .sid { font: 600 12px/1 var(--mono); color: var(--accent); background: var(--accent-soft); padding: 5px 8px; border-radius: 6px; }
+  .sprint .sname { font-weight: 650; font-size: 14.5px; }
+  .sprint .sgoal { color: var(--ink-2); font-size: 12px; flex: 1 1 320px; }
+  .sprint .sprog { display: flex; align-items: center; gap: 9px; min-width: 190px; }
+  .sprint .sprog .bar { flex: 1; min-width: 90px; }
+  .sprint .sprog span { font: 600 11.5px/1 var(--mono); color: var(--ink-2); white-space: nowrap; }
+  .toggle { background: none; border: 0; color: var(--ink-3); cursor: pointer; font: inherit; padding: 2px 4px; }
+  .toggle:hover { color: var(--accent); }
+
+  .cols { display: grid; grid-template-columns: repeat(5, minmax(190px, 1fr)); gap: 10px; padding: 12px; overflow-x: auto; }
+  .col { background: var(--panel-2); border: 1px dashed transparent; border-radius: 10px; padding: 8px; min-height: 80px; }
+  .col.over { border-color: var(--accent); background: var(--accent-soft); }
+  .col .ch { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px; }
+  .col .ch b { font-size: 11px; text-transform: uppercase; letter-spacing: .7px; }
+  .col .ch em { font: 600 11px/1 var(--mono); color: var(--ink-3); font-style: normal; }
+  .col[data-col="backlog"] .ch b { color: var(--backlog); }
+  .col[data-col="ready"] .ch b { color: var(--ready); }
+  .col[data-col="doing"] .ch b { color: var(--doing); }
+  .col[data-col="blocked"] .ch b { color: var(--blocked); }
+  .col[data-col="done"] .ch b { color: var(--done); }
+
+  .card {
+    position: relative; background: var(--panel); border: 1px solid var(--line);
+    border-left: 3px solid var(--backlog); border-radius: 8px; padding: 8px 9px 7px;
+    margin-bottom: 8px; cursor: grab; box-shadow: var(--shadow);
+  }
+  .card:active { cursor: grabbing; }
+  .card[data-col="ready"] { border-left-color: var(--ready); }
+  .card[data-col="doing"] { border-left-color: var(--doing); }
+  .card[data-col="blocked"] { border-left-color: var(--blocked); }
+  .card[data-col="done"] { border-left-color: var(--done); }
+  .card.dragging { opacity: .45; }
+  .card .cid { font: 600 10.5px/1 var(--mono); color: var(--ink-3); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .card .cid .mins { color: var(--ink-3); font-weight: 500; }
+  .card .ct { font-size: 12.5px; line-height: 1.35; margin: 5px 0 0; }
+  .card .cd { font-size: 11px; line-height: 1.35; color: var(--ink-2); margin: 5px 0 0; }
+  .card .cd b { color: var(--ink-3); font-weight: 600; }
+  .card[data-col="done"] .ct { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--done); }
+  .card .move { display: flex; gap: 4px; margin-top: 7px; opacity: 0; transition: opacity .12s; }
+  .card:hover .move, .card:focus-within .move { opacity: 1; }
+  .card .move button {
+    flex: 1; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-2);
+    border-radius: 6px; font: 600 11px/1 var(--mono); padding: 5px 0; cursor: pointer;
+  }
+  .card .move button:hover { border-color: var(--accent); color: var(--accent); }
+  .empty { color: var(--ink-3); font-size: 11.5px; text-align: center; padding: 12px 4px; }
+
+  footer.foot { margin-top: 30px; color: var(--ink-3); font-size: 11.5px; }
+  kbd { font: 600 11px/1 var(--mono); background: var(--panel-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 2px 5px; }
+
+  @media (max-width: 1100px) {
+    .cols { grid-template-columns: repeat(5, minmax(230px, 1fr)); }
+  }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .sprint { break-inside: avoid; box-shadow: none; }
+    .card .move { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title">
+      <h1>Your Voice, Our Shelves — Sprint Board</h1>
+      <p>Implementation plan for <code>Technical_Design_Document.md</code> v0.2 · every task ≤ 10 minutes</p>
+      <p class="stack" id="metaLine"></p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Tasks</div><div class="v" id="statTotal">0</div></div>
+      <div class="stat"><div class="k">Done</div><div class="v" id="statDone">0</div></div>
+      <div class="stat"><div class="k">Remaining hrs</div><div class="v" id="statHours">0</div></div>
+      <div class="stat" style="min-width:170px"><div class="k">Overall progress</div><div class="v" id="statPct" style="font-size:15px;margin-bottom:6px">0%</div><div class="bar"><i id="overallBar"></i></div></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Search id, title or done-when…" autocomplete="off">
+    <select id="sprintFilter"><option value="">All sprints</option></select>
+    <select id="statusFilter">
+      <option value="">Any status</option>
+      <option value="backlog">Backlog</option>
+      <option value="ready">Ready</option>
+      <option value="doing">In progress</option>
+      <option value="blocked">Blocked</option>
+      <option value="done">Done</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="hideDone"> Hide done</label>
+    <label class="chk"><input type="checkbox" id="collapseAll"> Collapse all</label>
+    <span class="spacer"></span>
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn" id="exportState">Export progress</button>
+    <button class="btn" id="themeBtn">Theme</button>
+    <button class="btn" id="resetBtn">Reset</button>
+  </div>
+
+  <main id="board"></main>
+
+  <footer class="foot">
+    Drag a card between columns, or use <kbd>◀</kbd> <kbd>▶</kbd> on a card. Progress is stored in this browser only.
+    Source of truth: <code>plan/tasks.json</code>. Regenerate with <code>node plan/generate.mjs</code>.
+  </footer>
+</div>
+
+<script>
+const DATA = /*__TASKS_JSON__*/ null;
+const COLS = ["backlog", "ready", "doing", "blocked", "done"];
+const COL_LABEL = { backlog: "Backlog", ready: "Ready", doing: "In progress", blocked: "Blocked", done: "Done" };
+const STORE_KEY = "yvos-sprint-board-v1";
+const THEME_KEY = "yvos-sprint-board-theme";
+
+const allSprints = DATA.sprints;
+allSprints.forEach(s => s.tasks.forEach(t => { t.sprint = s.id; }));
+const allTasks = allSprints.flatMap(s => s.tasks);
+const taskById = Object.fromEntries(allTasks.map(t => [t.id, t]));
+
+let state = { status: {}, collapsed: {} };
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) state = Object.assign(state, JSON.parse(raw));
+} catch (e) { /* ignore corrupt state */ }
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function statusOf(id) { return state.status[id] || (taskById[id] && taskById[id].status) || "backlog"; }
+function setStatus(id, col) {
+  state.status[id] = col;
+  save();
+  render();
+}
+
+const el = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function matches(t) {
+  const q = el("#q").value.trim().toLowerCase();
+  const sprint = el("#sprintFilter").value;
+  const status = el("#statusFilter").value;
+  const hideDone = el("#hideDone").checked;
+  const s = statusOf(t.id);
+  if (sprint && t.sprint !== sprint) return false;
+  if (status && s !== status) return false;
+  if (hideDone && s === "done") return false;
+  if (q) {
+    const hay = (t.id + " " + t.title + " " + t.done + " " + t.sprint).toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+function sprintStats(sprint) {
+  const total = sprint.tasks.length;
+  const done = sprint.tasks.filter(t => statusOf(t.id) === "done").length;
+  return { total, done, pct: total ? Math.round(done / total * 100) : 0, mins: total * DATA.meta.minutesPerTask };
+}
+
+function card(t) {
+  const col = statusOf(t.id);
+  const i = COLS.indexOf(col);
+  const prev = i > 0 ? COLS[i - 1] : null;
+  const next = i < COLS.length - 1 ? COLS[i + 1] : null;
+  return `
+    <article class="card" data-id="${t.id}" data-col="${col}" draggable="true" tabindex="0"
+             aria-label="${esc(t.id + ": " + t.title)}">
+      <div class="cid"><span>${t.id}</span><span class="mins">${DATA.meta.minutesPerTask}m</span></div>
+      <p class="ct">${esc(t.title)}</p>
+      <p class="cd"><b>Done when:</b> ${esc(t.done)}</p>
+      <div class="move">
+        ${prev ? `<button type="button" data-move="${prev}" title="Move to ${COL_LABEL[prev]}">◀</button>` : `<button type="button" disabled>◀</button>`}
+        ${next ? `<button type="button" data-move="${next}" title="Move to ${COL_LABEL[next]}">▶</button>` : `<button type="button" disabled>▶</button>`}
+      </div>
+    </article>`;
+}
+
+function render() {
+  const board = el("#board");
+  const scrollY = window.scrollY;
+  const collapseAll = el("#collapseAll").checked;
+  const sprintFilter = el("#sprintFilter").value;
+
+  board.innerHTML = allSprints
+    .filter(s => !sprintFilter || s.id === sprintFilter)
+    .map(s => {
+      const st = sprintStats(s);
+      const collapsed = collapseAll || state.collapsed[s.id] === true;
+      const visible = s.tasks.filter(matches);
+      const colsHtml = collapsed ? "" : `
+        <div class="cols">
+          ${COLS.map(c => {
+            const items = visible.filter(t => statusOf(t.id) === c);
+            return `<section class="col" data-col="${c}" data-sprint="${s.id}" aria-label="${COL_LABEL[c]}">
+              <div class="ch"><b>${COL_LABEL[c]}</b><em>${items.length}</em></div>
+              ${items.map(card).join("") || `<div class="empty">—</div>`}
+            </section>`;
+          }).join("")}
+        </div>`;
+      return `
+        <section class="sprint" data-sprint="${s.id}">
+          <div class="head">
+            <span class="sid">${s.id}</span>
+            <span class="sname">${esc(s.name)}</span>
+            <span class="sgoal">${esc(s.goal)}</span>
+            <span class="sprog">
+              <span class="bar"><i style="width:${st.pct}%"></i></span>
+              <span>${st.done}/${st.total} · ${(st.mins / 60).toFixed(1)}h</span>
+            </span>
+            <button class="toggle" data-toggle="${s.id}" aria-expanded="${!collapsed}" title="${collapsed ? "Expand" : "Collapse"}">${collapsed ? "▸" : "▾"}</button>
+          </div>
+          ${colsHtml}
+        </section>`;
+    })
+    .join("");
+
+  const total = allTasks.length;
+  const done = allTasks.filter(t => statusOf(t.id) === "done").length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  el("#statTotal").textContent = total;
+  el("#statDone").textContent = done;
+  el("#statHours").textContent = ((total - done) * DATA.meta.minutesPerTask / 60).toFixed(1);
+  el("#statPct").textContent = pct + "%";
+  el("#overallBar").style.width = pct + "%";
+
+  window.scrollTo(0, scrollY);
+}
+
+function initMeta() {
+  const total = allTasks.length;
+  el("#metaLine").textContent =
+    `${allSprints.length} sprints · ${total} tasks · ≈ ${(total * DATA.meta.minutesPerTask / 60).toFixed(1)} focused hours · ${DATA.meta.stack}`;
+  const sel = el("#sprintFilter");
+  allSprints.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s.id; o.textContent = `${s.id} — ${s.name}`;
+    sel.appendChild(o);
+  });
+}
+
+/* ---- interactions ---- */
+el("#q").addEventListener("input", render);
+el("#sprintFilter").addEventListener("change", render);
+el("#statusFilter").addEventListener("change", render);
+el("#hideDone").addEventListener("change", render);
+el("#collapseAll").addEventListener("change", render);
+el("#expandAll").addEventListener("click", () => {
+  state.collapsed = {};
+  el("#collapseAll").checked = false;
+  save(); render();
+});
+el("#resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all card positions and counts to Backlog? This cannot be undone.")) return;
+  state = { status: {}, collapsed: {} };
+  save(); render();
+});
+el("#exportState").addEventListener("click", () => {
+  const payload = { project: DATA.meta.project, exportedAt: new Date().toISOString(), status: state.status };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "yvos-sprint-progress-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+el("#themeBtn").addEventListener("click", () => {
+  const order = ["auto", "light", "dark"];
+  const cur = document.documentElement.getAttribute("data-theme") || "auto";
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  if (next === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+});
+(function initTheme() {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    if (t && t !== "auto") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+
+document.addEventListener("click", (e) => {
+  const toggle = e.target.closest("[data-toggle]");
+  if (toggle) {
+    const id = toggle.dataset.toggle;
+    el("#collapseAll").checked = false;
+    state.collapsed[id] = !(state.collapsed[id] === true);
+    save(); render();
+    return;
+  }
+  const mv = e.target.closest("[data-move]");
+  if (mv) {
+    const cardEl = mv.closest(".card");
+    setStatus(cardEl.dataset.id, mv.dataset.move);
+  }
+});
+
+/* drag and drop */
+let dragId = null;
+document.addEventListener("dragstart", (e) => {
+  const c = e.target.closest(".card");
+  if (!c) return;
+  dragId = c.dataset.id;
+  c.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move";
+  try { e.dataTransfer.setData("text/plain", dragId); } catch (err) {}
+});
+document.addEventListener("dragend", (e) => {
+  const c = e.target.closest(".card");
+  if (c) c.classList.remove("dragging");
+  dragId = null;
+  document.querySelectorAll(".col.over").forEach(x => x.classList.remove("over"));
+});
+document.addEventListener("dragover", (e) => {
+  const col = e.target.closest(".col");
+  if (!col || !dragId) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  document.querySelectorAll(".col.over").forEach(x => x !== col && x.classList.remove("over"));
+  col.classList.add("over");
+});
+document.addEventListener("dragleave", (e) => {
+  const col = e.target.closest(".col");
+  if (col && !col.contains(e.relatedTarget)) col.classList.remove("over");
+});
+document.addEventListener("drop", (e) => {
+  const col = e.target.closest(".col");
+  if (!col) return;
+  e.preventDefault();
+  col.classList.remove("over");
+  const id = dragId || e.dataTransfer.getData("text/plain");
+  if (id && taskById[id]) setStatus(id, col.dataset.col);
+});
+
+/* keyboard: arrows move a focused card */
+document.addEventListener("keydown", (e) => {
+  const c = e.target.closest(".card");
+  if (!c) return;
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const i = COLS.indexOf(statusOf(c.dataset.id));
+  const j = e.key === "ArrowRight" ? Math.min(COLS.length - 1, i + 1) : Math.max(0, i - 1);
+  if (i !== j) { e.preventDefault(); setStatus(c.dataset.id, COLS[j]); }
+});
+
+initMeta();
+render();
+</script>
+</body>
+</html>

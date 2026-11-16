@@ -1,0 +1,17 @@
+# Everything the Strapi image must not receive
+.git
+.env
+.env.*
+*.md
+node_modules
+.tmp
+.cache
+build
+dist
+coverage
+public/uploads
+private-uploads
+*.dump
+*.tar.gz
+*.log
+.DS_Store

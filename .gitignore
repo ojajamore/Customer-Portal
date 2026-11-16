@@ -1,0 +1,55 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+
+# Backups and uploaded images are data, not source
+backups/
+private-uploads/
+*.dump
+*.tar.gz
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.cache/
+.tmp/
+.strapi/
+.strapi-updater.json
+
+# Logs and local databases
+*.log
+logs/
+*.sqlite
+*.db
+
+# Test and coverage output
+coverage/
+playwright-report/
+test-results/
+
+# Editor and OS noise
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Spike outputs (keep RESULTS.md, drop generated images and probe apps)
+spikes/echo/node_modules/
+spikes/refine-probe/
+spikes/strapi-probe/
+spikes/images/out/
+spikes/**/dist/
+
+# Tool state
+.wrangler/
+
+# Spike inputs (personal photos, not source)
+spikes/images/*.jpeg
+spikes/images/*.jpg
+spikes/images/*.heic
+spikes/images/*.heif
+spikes/images/*.png

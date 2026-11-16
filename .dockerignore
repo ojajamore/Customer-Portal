@@ -1,0 +1,21 @@
+# Build context for the gateway image (context = repo root)
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+**/node_modules
+**/dist
+**/build
+**/.cache
+**/.tmp
+backend
+backups
+private-uploads
+plan
+spikes
+*.md
+!README.md
+*.dump
+*.tar.gz
+*.log
