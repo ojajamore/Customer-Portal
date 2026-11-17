@@ -481,7 +481,8 @@
         {
           "id": "T076",
           "title": "Commit the infrastructure",
-          "done": "Compose, Dockerfiles, scripts and README in one commit."
+          "done": "Compose, Dockerfiles, scripts and README in one commit.",
+          "status": "done"
         }
       ]
     },
