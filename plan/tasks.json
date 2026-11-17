@@ -355,7 +355,8 @@
         {
           "id": "T056",
           "title": "Commit the scaffold and contracts",
-          "done": "One commit on main with a clear message."
+          "done": "One commit on main with a clear message.",
+          "status": "done"
         }
       ]
     },
@@ -403,7 +404,8 @@
         {
           "id": "T063",
           "title": "Add named volumes and the fixed-subnet bridge network",
-          "done": "Volumes are yvos_postgres_data and yvos_private_uploads."
+          "done": "Volumes are yvos_postgres_data and yvos_private_uploads.",
+          "status": "done"
         },
         {
           "id": "T064",
@@ -414,27 +416,32 @@
         {
           "id": "T065",
           "title": "Write backend/Dockerfile build stage (node 22 + vips + build deps)",
-          "done": "Image builds past the dependency layer."
+          "done": "Image builds past the dependency layer.",
+          "status": "done"
         },
         {
           "id": "T066",
           "title": "Write backend/Dockerfile runtime stage: non-root, pre-created upload dir",
-          "done": "Container runs as node and owns /opt/app/private-uploads."
+          "done": "Container runs as node and owns /opt/app/private-uploads.",
+          "status": "done"
         },
         {
           "id": "T067",
           "title": "Write gateway/Dockerfile skeleton: admin build stage plus nginx stage",
-          "done": "Placeholder build succeeds until admin exists."
+          "done": "Placeholder build succeeds until admin exists.",
+          "status": "done"
         },
         {
           "id": "T068",
           "title": "Create %UserProfile%\\.wslconfig with 4GB memory, 2 processors, 2GB swap",
-          "done": "wsl --shutdown then docker info shows the new limits."
+          "done": "wsl --shutdown then docker info shows the new limits.",
+          "status": "done"
         },
         {
           "id": "T069",
           "title": "Disable sleep and set the High Performance power plan",
-          "done": "powercfg query shows sleep disabled."
+          "done": "powercfg query shows sleep disabled.",
+          "status": "done"
         },
         {
           "id": "T070",
@@ -444,27 +451,32 @@
         {
           "id": "T071",
           "title": "Run docker compose config and fix every warning",
-          "done": "Command exits 0 with resolved values."
+          "done": "Command exits 0 with resolved values.",
+          "status": "done"
         },
         {
           "id": "T072",
           "title": "First docker compose up -d --build for postgres and strapi",
-          "done": "Both containers reach healthy."
+          "done": "Both containers reach healthy.",
+          "status": "done"
         },
         {
           "id": "T073",
           "title": "Confirm docker compose ps shows all services healthy",
-          "done": "No container in restart loop."
+          "done": "No container in restart loop.",
+          "status": "done"
         },
         {
           "id": "T074",
           "title": "Pin the postgres, nginx and node image tags",
-          "done": "No floating tags remain in Dockerfiles or compose."
+          "done": "No floating tags remain in Dockerfiles or compose.",
+          "status": "done"
         },
         {
           "id": "T075",
           "title": "Document the forbidden commands in README (down -v, Docker Desktop reset)",
-          "done": "Warning is visible at the top of the README."
+          "done": "Warning is visible at the top of the README.",
+          "status": "done"
         },
         {
           "id": "T076",

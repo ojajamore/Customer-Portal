@@ -8,6 +8,14 @@ Built to the free stack: **Cloudflare Pages** (public portal), **Tailscale Funne
 (public API and private admin), **Strapi 5 + PostgreSQL** on the provided Windows 11 PC in Docker.
 No owned domain, no recurring spend.
 
+> **Data-loss warning — read before touching Docker.** Never run
+> `docker compose down -v`, and never use Docker Desktop *Reset / Clean / Purge data*.
+> Both destroy `yvos_postgres_data` (all submissions) and `yvos_private_uploads`
+> (all shopper images). Use `docker compose down` without `-v`, or `docker compose stop`.
+> Other projects' containers (for example `payguard-*`, `ojaja-ops-*`) share this Docker
+> daemon and are not part of this stack — never remove their volumes or reset Docker to
+> fix this one.
+
 - Full design: [`Technical_Design_Document.md`](Technical_Design_Document.md)
 - Task plan: [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) (332 tasks, ≤10 min each)
 - Sprint board: open [`sprint-board.html`](sprint-board.html) in a browser
@@ -23,7 +31,7 @@ No owned domain, no recurring spend.
 | Public API | `https://<tailnet-host>` (Tailscale Funnel, 443) | Anyone on the internet |
 | Admin dashboard | `https://<tailnet-host>:8443` (Tailscale Serve) | Tailnet members only |
 | Strapi admin panel | `http://localhost:1337/admin` | This PC only — never tunnelled |
-| Gateway (local) | `http://127.0.0.1:8080` public, `http://127.0.0.1:8081` admin | This PC only |
+| Gateway (local) | `http://127.0.0.1:8090` public, `http://127.0.0.1:8091` admin | This PC only (host 8080 is used by another stack; AD-12) |
 
 The public API exposes **exactly two routes**: `POST /api/public/submissions` and
 `GET /api/public/categories`. Everything else is 404 at the gateway.

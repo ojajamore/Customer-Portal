@@ -1,0 +1,38 @@
+{
+  "name": "yvos-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Your Voice, Our Shelves - Strapi 5 API",
+  "scripts": {
+    "build": "strapi build",
+    "console": "strapi console",
+    "dev": "strapi develop",
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "strapi": "strapi"
+  },
+  "dependencies": {
+    "@strapi/database": "5.62.0",
+    "@strapi/plugin-users-permissions": "5.62.0",
+    "@strapi/strapi": "5.62.0",
+    "pg": "8.20.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.30.3",
+    "styled-components": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.0.0 <=26.x.x",
+    "npm": ">=6.0.0"
+  },
+  "strapi": {
+    "uuid": "44e527ee-6440-4f1c-9e74-78581b2252a0",
+    "installId": "6219f984ddfeed4c9ceea2caccf286b06b34c9ec541d1df48734a84c8b800d4b"
+  }
+}

@@ -1,0 +1,54 @@
+# Skeleton only (T067). The route allow-lists, rate limits and admin API rules
+# arrive with the intake API and dashboard sprints; this file only has to boot,
+# answer /healthz for the compose healthcheck, and serve the placeholder SPA.
+
+resolver 127.0.0.11 valid=10s ipv6=off;     # Docker DNS, so recreated containers are picked up
+server_tokens off;
+
+map $http_x_forwarded_proto $fwd_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+# Ports, not hostnames: the no-domain architecture puts Funnel on 443 -> 8080
+# (public) and Serve on 8443 -> 8081 (admin).
+#
+# PUBLIC listener (Tailscale Funnel)
+server {
+    listen 8080 default_server;
+    server_name _;
+    access_log off;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / { return 404; }      # allow-list lands in S6
+}
+
+# ADMIN listener (Tailscale Serve, tailnet only)
+server {
+    listen 8081 default_server;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    # Placeholder proxy: proving only that Strapi answers through the gateway.
+    location /api/ {
+        include /etc/nginx/snippets/proxy.conf;
+        proxy_pass http://strapi:1337;
+    }
+
+    location /assets/ {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-store" always;
+        try_files $uri /index.html;
+    }
+}

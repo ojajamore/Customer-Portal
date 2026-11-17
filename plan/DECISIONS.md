@@ -40,6 +40,7 @@ architecture delta forced by "no owned domain, everything free".
 | AD-9 | Tunnel-health notifications | External uptime monitor on the public categories route + host-down alert | Yes |
 | AD-10 | Front-end React version | **Pin React 18.3.1** for the admin and portal. `create refine-app` ships React 19.3.1, but AntD 5 only supports 16–18 and logs a compatibility warning on every page (Spike 4). Pinning fixed it with no code change. | Yes |
 | AD-11 | HEIC uploads | **Decode HEIC/HEIF with the `heic-convert` WASM chain** (libheif-js). sharp's prebuilt libvips on Windows has no HEVC decoder and fails with `11.6003` (Spike 5, proven on 2 real files). WASM adds 29.4 MB and 1.6–2.4 s CPU per image but keeps the "no app installed" promise and needs no native build. Reject only if decode exceeds 10 s. | Yes |
+| AD-12 | Gateway host ports | Host **127.0.0.1:8090** (public) and **127.0.0.1:8091** (admin), mapped to container 8080/8081. The unrelated `ojaja-ops-app-1` stack already publishes host 8080 (0.0.0.0, up 26h); moving the host side leaves that stack untouched. Container listeners, route allow-lists and Funnel/Serve targets change to 8090/8091 in all instructions. | Yes |
 
 **Accepted losses:** edge WAF and bot rules, Cloudflare Access as a managed MFA gate, vanity hostnames,
 edge analytics. All are reversible by buying a domain later; S7's allow-list logic port 1:1 back to

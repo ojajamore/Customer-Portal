@@ -14,7 +14,7 @@ x-hardening: &hardening
 services:
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
     container_name: yvos-postgres
     restart: unless-stopped
     environment:
@@ -32,7 +32,9 @@ services:
       retries: 10
     mem_limit: 1g
     <<: *hardening
-    networks: [app-network]
+    networks:
+      app-network:
+        aliases: [postgres]
 
   strapi:
     build:
@@ -102,7 +104,9 @@ services:
       start_period: 60s
     mem_limit: 1536m
     <<: *hardening
-    networks: [app-network]
+    networks:
+      app-network:
+        aliases: [strapi]
 
   gateway:
     build:
@@ -117,8 +121,9 @@ services:
       ADMIN_ORIGIN: ${ADMIN_ORIGIN:?Set ADMIN_ORIGIN}
       PORTAL_ORIGIN: ${PORTAL_ORIGIN:?Set PORTAL_ORIGIN}
     ports:
-      - "127.0.0.1:8080:8080"        # public allow-list, reached by Tailscale Funnel on 443
-      - "127.0.0.1:8081:8081"        # admin allow-list, reached by Tailscale Serve on 8443
+      # Host 8080 belongs to the unrelated ojaja-ops stack; see AD-12.
+      - "127.0.0.1:8090:8080"        # public allow-list, reached by Tailscale Funnel on 443
+      - "127.0.0.1:8091:8081"        # admin allow-list, reached by Tailscale Serve on 8443
     depends_on:
       strapi:
         condition: service_healthy
@@ -130,7 +135,9 @@ services:
       start_period: 20s
     mem_limit: 256m
     <<: *hardening
-    networks: [app-network]
+    networks:
+      app-network:
+        aliases: [gateway]
 
 volumes:
   postgres_data:
@@ -141,3 +148,11 @@ volumes:
 networks:
   app-network:
     driver: bridge
+    ipam:
+      config:
+        # Fixed subnet: Docker's auto-pool handed this project 172.21.0.0/16 while
+        # payguard (172.19) and shared_infra (172.18) were using theirs. Pinning stops
+        # the address drifting when containers are rebuilt, and 10.99.0.0/24 overlaps
+        # neither those networks, the LAN (192.168.1.0/24), WSL (192.168.176.0/20),
+        # the Hyper-V switch (172.30.176.0/20) nor Tailscale (100.64.0.0/10).
+        - subnet: 10.99.0.0/24
