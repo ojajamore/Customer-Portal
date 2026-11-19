@@ -1,0 +1,31 @@
+{
+  "kind": "collectionType",
+  "collectionName": "management_notes",
+  "info": {
+    "singularName": "management-note",
+    "pluralName": "management-notes",
+    "displayName": "Management Note",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "submission": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::submission.submission"
+    },
+    "author": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "admin::user"
+    },
+    "body": {
+      "type": "text",
+      "maxLength": 2000,
+      "required": true
+    }
+  }
+}

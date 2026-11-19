@@ -1,0 +1,39 @@
+{
+  "kind": "collectionType",
+  "collectionName": "audit_logs",
+  "info": {
+    "singularName": "audit-log",
+    "pluralName": "audit-logs",
+    "displayName": "Audit Log",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "actor": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "admin::user"
+    },
+    "action": {
+      "type": "string",
+      "maxLength": 80,
+      "required": true
+    },
+    "entityType": {
+      "type": "string",
+      "maxLength": 80,
+      "required": true
+    },
+    "entityId": {
+      "type": "string",
+      "required": true
+    },
+    "summary": {
+      "type": "text",
+      "maxLength": 2000
+    }
+  }
+}

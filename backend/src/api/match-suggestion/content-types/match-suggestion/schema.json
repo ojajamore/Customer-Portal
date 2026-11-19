@@ -1,0 +1,47 @@
+{
+  "kind": "collectionType",
+  "collectionName": "match_suggestions",
+  "info": {
+    "singularName": "match-suggestion",
+    "pluralName": "match-suggestions",
+    "displayName": "Match Suggestion",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "submission": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::submission.submission"
+    },
+    "demandGroup": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product-demand-group.product-demand-group"
+    },
+    "score": {
+      "type": "decimal",
+      "min": 0,
+      "max": 1
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "suggested",
+        "confirmed",
+        "rejected"
+      ],
+      "default": "suggested",
+      "required": true
+    },
+    "reviewedBy": {
+      "type": "string"
+    },
+    "reviewedAt": {
+      "type": "datetime"
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "kind": "collectionType",
+  "collectionName": "submissions",
+  "info": {
+    "singularName": "submission",
+    "pluralName": "submissions",
+    "displayName": "Submission",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "reference": {
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "column": {
+        "unique": true
+      }
+    },
+    "clientRequestId": {
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "column": {
+        "unique": true
+      }
+    },
+    "type": {
+      "type": "enumeration",
+      "enum": [
+        "missing_product",
+        "product_suggestion",
+        "product_feedback",
+        "shopping_experience"
+      ],
+      "required": true
+    },
+    "productName": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "brand": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product-category.product-category"
+    },
+    "description": {
+      "type": "text",
+      "maxLength": 1000
+    },
+    "purchaseFrequency": {
+      "type": "enumeration",
+      "enum": [
+        "weekly",
+        "monthly",
+        "occasionally",
+        "first_time"
+      ]
+    },
+    "rating": {
+      "type": "integer",
+      "min": 1,
+      "max": 5
+    },
+    "feedbackCategory": {
+      "type": "enumeration",
+      "enum": [
+        "quality",
+        "price",
+        "availability",
+        "freshness_expiry",
+        "packaging",
+        "food_safety",
+        "staff_service",
+        "cleanliness",
+        "checkout",
+        "store_layout",
+        "other"
+      ]
+    },
+    "comments": {
+      "type": "text",
+      "maxLength": 2000
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "new",
+        "under_review",
+        "planned",
+        "resolved",
+        "declined"
+      ],
+      "default": "new",
+      "required": true
+    },
+    "priority": {
+      "type": "enumeration",
+      "enum": [
+        "low",
+        "normal",
+        "high",
+        "urgent"
+      ],
+      "default": "normal",
+      "required": true
+    },
+    "branch": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::branch.branch"
+    },
+    "demandGroup": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product-demand-group.product-demand-group"
+    },
+    "isSpam": {
+      "type": "boolean",
+      "default": false
+    },
+    "source": {
+      "type": "enumeration",
+      "enum": [
+        "shelf",
+        "aisle",
+        "checkout",
+        "receipt",
+        "poster",
+        "leaflet",
+        "online",
+        "direct"
+      ],
+      "default": "direct"
+    },
+    "normalizedName": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "matchProcessedAt": {
+      "type": "datetime"
+    }
+  }
+}

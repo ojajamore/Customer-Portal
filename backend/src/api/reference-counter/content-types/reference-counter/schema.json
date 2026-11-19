@@ -1,0 +1,30 @@
+{
+  "kind": "collectionType",
+  "collectionName": "reference_counters",
+  "info": {
+    "singularName": "reference-counter",
+    "pluralName": "reference-counters",
+    "displayName": "Reference Counter",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "year": {
+      "type": "integer",
+      "required": true,
+      "unique": true,
+      "column": {
+        "unique": true
+      }
+    },
+    "lastValue": {
+      "type": "integer",
+      "min": 0,
+      "default": 0,
+      "required": true
+    }
+  }
+}

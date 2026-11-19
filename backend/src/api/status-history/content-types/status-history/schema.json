@@ -1,0 +1,51 @@
+{
+  "kind": "collectionType",
+  "collectionName": "status_histories",
+  "info": {
+    "singularName": "status-history",
+    "pluralName": "status-histories",
+    "displayName": "Status History",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "submission": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::submission.submission"
+    },
+    "fromStatus": {
+      "type": "enumeration",
+      "enum": [
+        "new",
+        "under_review",
+        "planned",
+        "resolved",
+        "declined"
+      ]
+    },
+    "toStatus": {
+      "type": "enumeration",
+      "enum": [
+        "new",
+        "under_review",
+        "planned",
+        "resolved",
+        "declined"
+      ],
+      "required": true
+    },
+    "changedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "admin::user"
+    },
+    "reason": {
+      "type": "text",
+      "maxLength": 500
+    }
+  }
+}

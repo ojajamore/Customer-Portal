@@ -446,7 +446,8 @@
         {
           "id": "T070",
           "title": "Create a Task Scheduler job at logon that runs docker compose up -d",
-          "done": "Job exists, runs with no window, and is set to retry on failure."
+          "done": "Job exists, runs with no window, and is set to retry on failure.",
+          "status": "done"
         },
         {
           "id": "T071",
@@ -494,127 +495,152 @@
         {
           "id": "T077",
           "title": "Set draftAndPublish disabled for all content types",
-          "done": "New types have no draft state in admin."
+          "done": "New types have no draft state in admin.",
+          "status": "done"
         },
         {
           "id": "T078",
           "title": "Write the Branch schema",
-          "done": "name, code (unique), active."
+          "done": "name, code (unique), active.",
+          "status": "done"
         },
         {
           "id": "T079",
           "title": "Write the ProductCategory schema",
-          "done": "name, slug (unique), active, sortOrder."
+          "done": "name, slug (unique), active, sortOrder.",
+          "status": "done"
         },
         {
           "id": "T080",
           "title": "Write Submission part 1: reference, clientRequestId, type",
-          "done": "Both identifiers are unique in the schema."
+          "done": "Both identifiers are unique in the schema.",
+          "status": "done"
         },
         {
           "id": "T081",
           "title": "Write Submission part 2: productName, brand, category",
-          "done": "Length limits match the contract."
+          "done": "Length limits match the contract.",
+          "status": "done"
         },
         {
           "id": "T082",
           "title": "Write Submission part 3: description, purchaseFrequency, rating, feedbackCategory, comments",
-          "done": "Enums reference the contract values."
+          "done": "Enums reference the contract values.",
+          "status": "done"
         },
         {
           "id": "T083",
           "title": "Write Submission part 4: status, priority, branch, demandGroup",
-          "done": "Relations and enums resolve in admin."
+          "done": "Relations and enums resolve in admin.",
+          "status": "done"
         },
         {
           "id": "T084",
           "title": "Write Submission part 5: isSpam, source, normalizedName, matchProcessedAt",
-          "done": "Fields exist and default correctly."
+          "done": "Fields exist and default correctly.",
+          "status": "done"
         },
         {
           "id": "T085",
           "title": "Write the SubmissionImage schema",
-          "done": "storagePath, mimeType, sizeBytes, width, height, sha256, removedAt, submission relation."
+          "done": "storagePath, mimeType, sizeBytes, width, height, sha256, removedAt, submission relation.",
+          "status": "done"
         },
         {
           "id": "T086",
           "title": "Write the ProductDemandGroup schema",
-          "done": "canonicalName, normalizedName, brand, category, status, notes."
+          "done": "canonicalName, normalizedName, brand, category, status, notes.",
+          "status": "done"
         },
         {
           "id": "T087",
           "title": "Write the MatchSuggestion schema",
-          "done": "submission, demandGroup, score, status, reviewedBy, reviewedAt."
+          "done": "submission, demandGroup, score, status, reviewedBy, reviewedAt.",
+          "status": "done"
         },
         {
           "id": "T088",
           "title": "Write the ManagementNote schema",
-          "done": "submission, author, body."
+          "done": "submission, author, body.",
+          "status": "done"
         },
         {
           "id": "T089",
           "title": "Write the StatusHistory schema",
-          "done": "submission, fromStatus, toStatus, changedBy, reason."
+          "done": "submission, fromStatus, toStatus, changedBy, reason.",
+          "status": "done"
         },
         {
           "id": "T090",
           "title": "Write the AuditLog schema",
-          "done": "actor, action, entityType, entityId, summary."
+          "done": "actor, action, entityType, entityId, summary.",
+          "status": "done"
         },
         {
           "id": "T091",
           "title": "Write the ReferenceCounter schema",
-          "done": "year (unique) and lastValue."
+          "done": "year (unique) and lastValue.",
+          "status": "done"
         },
         {
           "id": "T092",
           "title": "Add a migration enabling pg_trgm and unaccent",
-          "done": "Both extensions listed in psql \\dx after restart."
+          "done": "Both extensions listed in psql \\dx after restart.",
+          "status": "done"
         },
         {
           "id": "T093",
           "title": "Add the Submission index migration part 1 (status, type, priority, createdAt)",
-          "done": "Indexes visible in psql \\d submissions."
+          "done": "Indexes visible in psql \\d submissions.",
+          "status": "done"
         },
         {
           "id": "T094",
           "title": "Add the trigram index on normalizedName",
-          "done": "GIN trigram index exists and is used by a similarity query."
+          "done": "GIN trigram index exists and is used by a similarity query.",
+          "status": "done"
         },
         {
           "id": "T095",
           "title": "Add the Submission index migration part 2 (category, branch, demandGroup, isSpam, matchProcessedAt)",
-          "done": "All listed indexes exist."
+          "done": "All listed indexes exist.",
+          "status": "done"
         },
         {
           "id": "T096",
           "title": "Add the MatchSuggestion and StatusHistory indexes",
-          "done": "Both index sets exist."
+          "done": "Both index sets exist.",
+          "status": "done"
         },
         {
           "id": "T097",
           "title": "Bootstrap seed for the single pilot Branch",
-          "done": "One branch row exists after boot."
+          "done": "One branch row exists after boot.",
+          "status": "done"
         },
         {
           "id": "T098",
           "title": "Bootstrap seed for ProductCategory list",
-          "done": "Categories exist with slugs and sortOrder."
+          "done": "Categories exist with slugs and sortOrder.",
+          "status": "done"
         },
         {
           "id": "T099",
           "title": "Make both seeds idempotent",
-          "done": "Restarting does not duplicate rows."
+          "done": "Restarting does not duplicate rows.",
+          "status": "done"
         },
         {
           "id": "T100",
           "title": "Verify tables and relations in psql",
-          "done": "Every content type has a table with expected columns."
+          "done": "Every content type has a table with expected columns.",
+          "status": "done"
         },
         {
           "id": "T101",
           "title": "Commit the data model",
-          "done": "Schema, migrations and seeds in one commit."
+          "done": "Schema, migrations and seeds in one commit.",
+          "status": "done"
         }
       ]
     },

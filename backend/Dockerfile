@@ -32,6 +32,7 @@ COPY --from=build --chown=node:node /opt/app/dist/build ./build
 # sources sit there, it logs "Config file not loaded" and boots with no database config.
 # So the compiled copies become ./config, and ./dist keeps the compiled src.
 COPY --from=build --chown=node:node /opt/app/dist/config ./config
+COPY --from=build --chown=node:node /opt/app/database ./database
 COPY --from=build --chown=node:node /opt/app/src ./src
 COPY --from=build --chown=node:node /opt/app/public ./public
 

@@ -1,0 +1,49 @@
+{
+  "kind": "collectionType",
+  "collectionName": "submission_images",
+  "info": {
+    "singularName": "submission-image",
+    "pluralName": "submission-images",
+    "displayName": "Submission Image",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "submission": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::submission.submission"
+    },
+    "storagePath": {
+      "type": "string",
+      "required": true
+    },
+    "mimeType": {
+      "type": "string",
+      "required": true
+    },
+    "sizeBytes": {
+      "type": "integer",
+      "required": true
+    },
+    "width": {
+      "type": "integer",
+      "required": true
+    },
+    "height": {
+      "type": "integer",
+      "required": true
+    },
+    "sha256": {
+      "type": "string",
+      "maxLength": 64,
+      "required": true
+    },
+    "removedAt": {
+      "type": "datetime"
+    }
+  }
+}

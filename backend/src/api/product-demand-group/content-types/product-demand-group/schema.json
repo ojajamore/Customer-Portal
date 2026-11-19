@@ -1,0 +1,48 @@
+{
+  "kind": "collectionType",
+  "collectionName": "product_demand_groups",
+  "info": {
+    "singularName": "product-demand-group",
+    "pluralName": "product-demand-groups",
+    "displayName": "Product Demand Group",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "canonicalName": {
+      "type": "string",
+      "maxLength": 120,
+      "required": true
+    },
+    "normalizedName": {
+      "type": "string",
+      "maxLength": 120,
+      "required": true
+    },
+    "brand": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product-category.product-category"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "active",
+        "merged"
+      ],
+      "default": "active",
+      "required": true
+    },
+    "notes": {
+      "type": "text",
+      "maxLength": 2000
+    }
+  }
+}
