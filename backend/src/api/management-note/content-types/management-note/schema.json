@@ -26,6 +26,10 @@
       "type": "text",
       "maxLength": 2000,
       "required": true
+    },
+    "authorLabel": {
+      "type": "string",
+      "maxLength": 120
     }
   }
 }

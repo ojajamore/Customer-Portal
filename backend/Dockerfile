@@ -21,6 +21,7 @@ ENV NODE_ENV=production \
     NODE_OPTIONS=--max-old-space-size=1024
 
 COPY --from=build --chown=node:node /opt/app/package.json /opt/app/package-lock.json ./
+COPY --from=build --chown=node:node /opt/app/tsconfig.json ./
 COPY --from=build --chown=node:node /opt/app/node_modules ./node_modules
 # Strapi 5.62 writes the compiled admin panel to dist/build, not build/ (Spike 2).
 COPY --from=build --chown=node:node /opt/app/dist ./dist

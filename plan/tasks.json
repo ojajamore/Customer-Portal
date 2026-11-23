@@ -652,192 +652,230 @@
         {
           "id": "T102",
           "title": "Disable Strapi generated routes for Submission",
-          "done": "GET /api/submissions returns 404."
+          "done": "GET /api/submissions returns 404.",
+          "status": "done"
         },
         {
           "id": "T103",
           "title": "Create the public route file for /api/public/categories",
-          "done": "Route resolves to our controller only."
+          "done": "Route resolves to our controller only.",
+          "status": "done"
         },
         {
           "id": "T104",
           "title": "Implement the categories controller with Cache-Control 300",
-          "done": "Returns id, name, slug for active categories only."
+          "done": "Returns id, name, slug for active categories only.",
+          "status": "done"
         },
         {
           "id": "T105",
           "title": "Write the contract loader service",
-          "done": "Contract is read and shape-checked once at boot."
+          "done": "Contract is read and shape-checked once at boot.",
+          "status": "done"
         },
         {
           "id": "T106",
           "title": "Validation helper: reject unknown and forbidden fields",
-          "done": "Extra property produces a 400 with details."
+          "done": "Extra property produces a 400 with details.",
+          "status": "done"
         },
         {
           "id": "T107",
           "title": "Validation helper: required fields and length limits",
-          "done": "Boundary values at limit pass, over-limit fails with the field name."
+          "done": "Boundary values at limit pass, over-limit fails with the field name.",
+          "status": "done"
         },
         {
           "id": "T108",
           "title": "Validation helper: apply the per-type matrix",
-          "done": "Each of the four types enforces its own row."
+          "done": "Each of the four types enforces its own row.",
+          "status": "done"
         },
         {
           "id": "T109",
           "title": "Turnstile verification service, fail closed",
-          "done": "Network error to Cloudflare rejects the submission."
+          "done": "Network error to Cloudflare rejects the submission.",
+          "status": "done"
         },
         {
           "id": "T110",
           "title": "Honeypot handling with fake success",
-          "done": "Filled website field returns 201 and stores nothing."
+          "done": "Filled website field returns 201 and stores nothing.",
+          "status": "done"
         },
         {
           "id": "T111",
           "title": "Validate the source tag against the allow-list",
-          "done": "Unknown src is dropped or rejected without failing the request."
+          "done": "Unknown src is dropped or rejected without failing the request.",
+          "status": "done"
         },
         {
           "id": "T112",
           "title": "Reference generator using the ReferenceCounter row in a transaction",
-          "done": "Format YVOS-YYYY-NNNNNN and no gaps under load."
+          "done": "Format YVOS-YYYY-NNNNNN and no gaps under load.",
+          "status": "done"
         },
         {
           "id": "T113",
           "title": "Idempotency check on clientRequestId",
-          "done": "Replaying a request returns the original reference, no second row."
+          "done": "Replaying a request returns the original reference, no second row.",
+          "status": "done"
         },
         {
           "id": "T114",
           "title": "Intake service skeleton with a single transaction boundary",
-          "done": "Every write happens inside one transaction."
+          "done": "Every write happens inside one transaction.",
+          "status": "done"
         },
         {
           "id": "T115",
           "title": "Intake: create Submission plus StatusHistory null to new",
-          "done": "One history row per created submission."
+          "done": "One history row per created submission.",
+          "status": "done"
         },
         {
           "id": "T116",
           "title": "Intake: set server-owned defaults (status, priority, branch, isSpam)",
-          "done": "Client-supplied values are ignored."
+          "done": "Client-supplied values are ignored.",
+          "status": "done"
         },
         {
           "id": "T117",
           "title": "Intake controller: multipart parsing with explicit limits",
-          "done": "Oversize parts are rejected before the service runs."
+          "done": "Oversize parts are rejected before the service runs.",
+          "status": "done"
         },
         {
           "id": "T118",
           "title": "Intake response and error envelope",
-          "done": "201 with reference and createdAt; errors match the documented shape."
+          "done": "201 with reference and createdAt; errors match the documented shape.",
+          "status": "done"
         },
         {
           "id": "T119",
           "title": "Write the shared error-code helper",
-          "done": "All error paths use the same helper."
+          "done": "All error paths use the same helper.",
+          "status": "done"
         },
         {
           "id": "T120",
           "title": "Status transition service using the contract map",
-          "done": "An illegal transition returns 400."
+          "done": "An illegal transition returns 400.",
+          "status": "done"
         },
         {
           "id": "T121",
           "title": "Status history document middleware",
-          "done": "Any status change writes a history row, including edits from the Strapi admin panel."
+          "done": "Any status change writes a history row, including edits from the Strapi admin panel.",
+          "status": "done"
         },
         {
           "id": "T122",
           "title": "Register middlewares in the Strapi bootstrap",
-          "done": "Middleware runs on startup and logs registration."
+          "done": "Middleware runs on startup and logs registration.",
+          "status": "done"
         },
         {
           "id": "T123",
           "title": "Priority rules: food_safety becomes urgent",
-          "done": "Matching category sets priority and marks the alert flag."
+          "done": "Matching category sets priority and marks the alert flag.",
+          "status": "done"
         },
         {
           "id": "T124",
           "title": "Add the alert enqueue hook stub",
-          "done": "Hook is called after commit, never inside the transaction."
+          "done": "Hook is called after commit, never inside the transaction.",
+          "status": "done"
         },
         {
           "id": "T125",
           "title": "Add the matcher enqueue hook stub",
-          "done": "New submissions queue for matching without blocking the response."
+          "done": "New submissions queue for matching without blocking the response.",
+          "status": "done"
         },
         {
           "id": "T126",
           "title": "Manager auth middleware: require the Tailscale identity header",
-          "done": "Missing header returns 403 on /api/manage/*."
+          "done": "Missing header returns 403 on /api/manage/*.",
+          "status": "done"
         },
         {
           "id": "T127",
           "title": "Manager auth middleware: optional email allow-list from env",
-          "done": "A non-listed identity is rejected when the list is set."
+          "done": "A non-listed identity is rejected when the list is set.",
+          "status": "done"
         },
         {
           "id": "T128",
           "title": "Manager auth middleware: Strapi JWT plus Manager role",
-          "done": "Valid identity without a Manager role is rejected."
+          "done": "Valid identity without a Manager role is rejected.",
+          "status": "done"
         },
         {
           "id": "T129",
           "title": "Create the manage submissions list endpoint",
-          "done": "Returns flat JSON with documentId identifiers."
+          "done": "Returns flat JSON with documentId identifiers.",
+          "status": "done"
         },
         {
           "id": "T130",
           "title": "Add list filters: type, status, priority, category, date range",
-          "done": "Each filter changes the result set correctly."
+          "done": "Each filter changes the result set correctly.",
+          "status": "done"
         },
         {
           "id": "T131",
           "title": "Add list search, hasImages and isSpam filters",
-          "done": "q matches product name and comments only."
+          "done": "q matches product name and comments only.",
+          "status": "done"
         },
         {
           "id": "T132",
           "title": "Add pagination and sort to the list endpoint",
-          "done": "page, pageSize and sort behave as documented."
+          "done": "page, pageSize and sort behave as documented.",
+          "status": "done"
         },
         {
           "id": "T133",
           "title": "Seed Manager role and its permissions",
-          "done": "Manager has no generated-route permissions, only custom routes."
+          "done": "Manager has no generated-route permissions, only custom routes.",
+          "status": "done"
         },
         {
           "id": "T134",
           "title": "Harden bootstrap: public registration off, no public permissions",
-          "done": "Anonymous cannot read any content type."
+          "done": "Anonymous cannot read any content type.",
+          "status": "done"
         },
         {
           "id": "T135",
           "title": "Test: validation matrix per type",
-          "done": "Four passing cases, each type's required set enforced."
+          "done": "Four passing cases, each type's required set enforced.",
+          "status": "done"
         },
         {
           "id": "T136",
           "title": "Test: forbidden and server-owned fields rejected",
-          "done": "status, priority, reference, branch, demandGroup and isSpam all rejected from clients."
+          "done": "status, priority, reference, branch, demandGroup and isSpam all rejected from clients.",
+          "status": "done"
         },
         {
           "id": "T137",
           "title": "Test: idempotent retry and concurrent reference uniqueness",
-          "done": "Twenty parallel submissions yield twenty unique references."
+          "done": "Twenty parallel submissions yield twenty unique references.",
+          "status": "done"
         },
         {
           "id": "T138",
           "title": "Test: permission matrix",
-          "done": "Anonymous is denied read, update and delete."
+          "done": "Anonymous is denied read, update and delete.",
+          "status": "done"
         },
         {
           "id": "T139",
           "title": "Commit backend core",
-          "done": "Green tests plus one commit."
+          "done": "Green tests plus one commit.",
+          "status": "done"
         }
       ]
     },
@@ -849,102 +887,122 @@
         {
           "id": "T140",
           "title": "Add file-type and sharp dependencies to the backend",
-          "done": "Both resolve inside the container."
+          "done": "Both resolve inside the container.",
+          "status": "done"
         },
         {
           "id": "T141",
           "title": "Write the magic-byte sniffing helper for jpeg, png and webp",
-          "done": "A renamed .txt is detected as not-an-image."
+          "done": "A renamed .txt is detected as not-an-image.",
+          "status": "done"
         },
         {
           "id": "T142",
           "title": "Reject svg, gif and multi-frame files",
-          "done": "Each returns 415."
+          "done": "Each returns 415.",
+          "status": "done"
         },
         {
           "id": "T143",
           "title": "Add the pixel-bomb guard",
-          "done": "A huge-dimension file is rejected before decode."
+          "done": "A huge-dimension file is rejected before decode.",
+          "status": "done"
         },
         {
           "id": "T144",
           "title": "Write the re-encode helper: rotate, strip metadata, output webp or jpeg",
-          "done": "Output has no EXIF block."
+          "done": "Output has no EXIF block.",
+          "status": "done"
         },
         {
           "id": "T145",
           "title": "Write the storage path helper YYYY/MM/uuid.ext",
-          "done": "Original filenames never touch disk."
+          "done": "Original filenames never touch disk.",
+          "status": "done"
         },
         {
           "id": "T146",
           "title": "Implement atomic file write with cleanup on failure",
-          "done": "A forced failure leaves no file behind."
+          "done": "A forced failure leaves no file behind.",
+          "status": "done"
         },
         {
           "id": "T147",
           "title": "Wire the pipeline into the intake service before commit",
-          "done": "Submission is not written until all images succeed."
+          "done": "Submission is not written until all images succeed.",
+          "status": "done"
         },
         {
           "id": "T148",
           "title": "Create SubmissionImage rows with hash and dimensions",
-          "done": "Row values match the stored file."
+          "done": "Row values match the stored file.",
+          "status": "done"
         },
         {
           "id": "T149",
           "title": "Enforce 3 files, 5MB per file and 12MB per request in both Nginx and Strapi",
-          "done": "Each limit returns the documented code."
+          "done": "Each limit returns the documented code.",
+          "status": "done"
         },
         {
           "id": "T150",
           "title": "Implement the authenticated image stream endpoint",
-          "done": "A manager-only route returns the bytes."
+          "done": "A manager-only route returns the bytes.",
+          "status": "done"
         },
         {
           "id": "T151",
           "title": "Set image response headers",
-          "done": "Content-Type, nosniff and private no-store are present."
+          "done": "Content-Type, nosniff and private no-store are present.",
+          "status": "done"
         },
         {
           "id": "T152",
           "title": "Implement image removal with audit logging",
-          "done": "File is deleted, removedAt set, AuditLog row written."
+          "done": "File is deleted, removedAt set, AuditLog row written.",
+          "status": "done"
         },
         {
           "id": "T153",
           "title": "Add the daily upload quota counter and 70 percent alert hook",
-          "done": "Counter increments and the hook fires at the threshold."
+          "done": "Counter increments and the hook fires at the threshold.",
+          "status": "done"
         },
         {
           "id": "T154",
           "title": "Ignore client-supplied MIME and filenames entirely",
-          "done": "A spoofed Content-Type changes nothing."
+          "done": "A spoofed Content-Type changes nothing.",
+          "status": "done"
         },
         {
           "id": "T155",
           "title": "Test: GPS and EXIF removed from a real phone photo",
-          "done": "Processed file metadata contains no GPS."
+          "done": "Processed file metadata contains no GPS.",
+          "status": "done"
         },
         {
           "id": "T156",
           "title": "Test: polyglot and renamed non-image rejected or re-encoded",
-          "done": "No original bytes are served back."
+          "done": "No original bytes are served back.",
+          "status": "done"
         },
         {
           "id": "T157",
           "title": "Test: oversize, too many files, and orphan cleanup",
-          "done": "No partial rows or files after failures."
+          "done": "No partial rows or files after failures.",
+          "status": "done"
         },
         {
           "id": "T158",
           "title": "Test: unauthenticated image fetch fails",
-          "done": "401 or 403 with no bytes leaked."
+          "done": "401 or 403 with no bytes leaked.",
+          "status": "done"
         },
         {
           "id": "T159",
           "title": "Commit the image pipeline",
-          "done": "All image tests green."
+          "done": "All image tests green.",
+          "status": "done"
         }
       ]
     },
@@ -956,57 +1014,68 @@
         {
           "id": "T160",
           "title": "Write gateway/snippets/proxy.conf",
-          "done": "Forwarded headers set, timeouts defined."
+          "done": "Forwarded headers set, timeouts defined.",
+          "status": "done"
         },
         {
           "id": "T161",
           "title": "Write gateway/snippets/security-headers.conf",
-          "done": "CSP, nosniff, frame deny, referrer and permissions policies present."
+          "done": "CSP, nosniff, frame deny, referrer and permissions policies present.",
+          "status": "done"
         },
         {
           "id": "T162",
           "title": "Write the template header: resolver, real IP trust from loopback, anonymous log format",
-          "done": "Direct callers cannot spoof the client IP."
+          "done": "Direct callers cannot spoof the client IP.",
+          "status": "done"
         },
         {
           "id": "T163",
           "title": "Define the three limit_req zones",
-          "done": "submit, login and manage zones exist."
+          "done": "submit, login and manage zones exist.",
+          "status": "done"
         },
         {
           "id": "T164",
           "title": "Public listener 8080: exact route for POST /api/public/submissions",
-          "done": "Only POST and OPTIONS allowed."
+          "done": "Only POST and OPTIONS allowed.",
+          "status": "done"
         },
         {
           "id": "T165",
           "title": "Public listener: exact route for GET /api/public/categories",
-          "done": "Only GET and OPTIONS allowed."
+          "done": "Only GET and OPTIONS allowed.",
+          "status": "done"
         },
         {
           "id": "T166",
           "title": "Public listener: everything else 404, unknown host 444",
-          "done": "/api/manage and /admin return 404 here."
+          "done": "/api/manage and /admin return 404 here.",
+          "status": "done"
         },
         {
           "id": "T167",
           "title": "Admin listener 8081: login and me routes",
-          "done": "Only POST /api/auth/local and GET /api/users/me."
+          "done": "Only POST /api/auth/local and GET /api/users/me.",
+          "status": "done"
         },
         {
           "id": "T168",
           "title": "Admin listener: manage routes and a catch-all 404 for /api/",
-          "done": "register, forgot-password and upload are blocked."
+          "done": "register, forgot-password and upload are blocked.",
+          "status": "done"
         },
         {
           "id": "T169",
           "title": "Admin listener: static SPA locations with cache headers",
-          "done": "Hash assets are immutable; index.html is no-store."
+          "done": "Hash assets are immutable; index.html is no-store.",
+          "status": "done"
         },
         {
           "id": "T170",
           "title": "Admin listener: reject requests without Tailscale-User-Login",
-          "done": "Direct 8081 calls from the LAN get 403."
+          "done": "Direct 8081 calls from the LAN get 403.",
+          "status": "done"
         },
         {
           "id": "T171",
@@ -1021,32 +1090,38 @@
         {
           "id": "T173",
           "title": "Update compose to expose 8080 and 8081 inside the container",
-          "done": "Both listeners answer locally."
+          "done": "Both listeners answer locally.",
+          "status": "done"
         },
         {
           "id": "T174",
           "title": "Set CORS and CSP to the exact pages.dev and ts.net origins",
-          "done": "No wildcard origins remain anywhere."
+          "done": "No wildcard origins remain anywhere.",
+          "status": "done"
         },
         {
           "id": "T175",
           "title": "Write scripts/gateway-matrix-test.ps1 part 1: public assertions",
-          "done": "Script asserts the two 200s and the blocked paths."
+          "done": "Script asserts the two 200s and the blocked paths.",
+          "status": "done"
         },
         {
           "id": "T176",
           "title": "Matrix test part 2: admin assertions",
-          "done": "Script asserts login route and blocked API paths."
+          "done": "Script asserts login route and blocked API paths.",
+          "status": "done"
         },
         {
           "id": "T177",
           "title": "Matrix test part 3: unknown path and missing-identity checks",
-          "done": "Script exits non-zero on any deviation."
+          "done": "Script exits non-zero on any deviation.",
+          "status": "done"
         },
         {
           "id": "T178",
           "title": "Run the matrix test until green",
-          "done": "All assertions pass against the live stack."
+          "done": "All assertions pass against the live stack.",
+          "status": "done"
         },
         {
           "id": "T179",
@@ -1056,12 +1131,14 @@
         {
           "id": "T180",
           "title": "Confirm the submit rate limit returns 429 after a burst",
-          "done": "Eleventh request in a minute is limited."
+          "done": "Eleventh request in a minute is limited.",
+          "status": "done"
         },
         {
           "id": "T181",
           "title": "Write the tailnet onboarding note for managers (install, sign in, accept invite)",
-          "done": "Note is in README and takes under five minutes to follow."
+          "done": "Note is in README and takes under five minutes to follow.",
+          "status": "done"
         },
         {
           "id": "T182",
@@ -1078,177 +1155,212 @@
         {
           "id": "T183",
           "title": "Scaffold customer/ with Vite, React and TypeScript",
-          "done": "npm run dev serves a page."
+          "done": "npm run dev serves a page.",
+          "status": "done"
         },
         {
           "id": "T184",
           "title": "Add react-hook-form and a contract import alias",
-          "done": "Importing the contract from customer/ type-checks."
+          "done": "Importing the contract from customer/ type-checks.",
+          "status": "done"
         },
         {
           "id": "T185",
           "title": "Write base styles and design tokens, mobile first",
-          "done": "Layout is readable at 360px wide."
+          "done": "Layout is readable at 360px wide.",
+          "status": "done"
         },
         {
           "id": "T186",
           "title": "Set up routes: landing, submit by type, confirmation",
-          "done": "All four type routes render a placeholder."
+          "done": "All four type routes render a placeholder.",
+          "status": "done"
         },
         {
           "id": "T187",
           "title": "Write the API client with timeout and error mapping",
-          "done": "Each documented status maps to a message."
+          "done": "Each documented status maps to a message.",
+          "status": "done"
         },
         {
           "id": "T188",
           "title": "Categories loader with localStorage cache",
-          "done": "Second visit renders before the network resolves."
+          "done": "Second visit renders before the network resolves.",
+          "status": "done"
         },
         {
           "id": "T189",
           "title": "Add the bundled fallback category list",
-          "done": "Offline first visit still lets the user pick a category."
+          "done": "Offline first visit still lets the user pick a category.",
+          "status": "done"
         },
         {
           "id": "T190",
           "title": "Build the landing page with four choice cards",
-          "done": "Each card routes to its form."
+          "done": "Each card routes to its form.",
+          "status": "done"
         },
         {
           "id": "T191",
           "title": "Build the form shell: heading, progress, back, submit",
-          "done": "Shell is reusable across all four types."
+          "done": "Shell is reusable across all four types.",
+          "status": "done"
         },
         {
           "id": "T192",
           "title": "Write the rules adapter mapping the matrix to react-hook-form",
-          "done": "Changing the contract changes validation without code edits."
+          "done": "Changing the contract changes validation without code edits.",
+          "status": "done"
         },
         {
           "id": "T193",
           "title": "missing_product form fields",
-          "done": "Fields and requirements match its matrix row."
+          "done": "Fields and requirements match its matrix row.",
+          "status": "done"
         },
         {
           "id": "T194",
           "title": "product_suggestion form fields",
-          "done": "Fields and requirements match its matrix row."
+          "done": "Fields and requirements match its matrix row.",
+          "status": "done"
         },
         {
           "id": "T195",
           "title": "product_feedback form fields",
-          "done": "Fields and requirements match its matrix row."
+          "done": "Fields and requirements match its matrix row.",
+          "status": "done"
         },
         {
           "id": "T196",
           "title": "shopping_experience form fields",
-          "done": "Fields and requirements match its matrix row."
+          "done": "Fields and requirements match its matrix row.",
+          "status": "done"
         },
         {
           "id": "T197",
           "title": "Conditional field rendering and hidden-field clearing",
-          "done": "Switching type never submits a forbidden field."
+          "done": "Switching type never submits a forbidden field.",
+          "status": "done"
         },
         {
           "id": "T198",
           "title": "Character counters and inline error messages",
-          "done": "Errors appear next to the field and are announced."
+          "done": "Errors appear next to the field and are announced.",
+          "status": "done"
         },
         {
           "id": "T199",
           "title": "Image picker capped at three files",
-          "done": "Fourth file is refused with a message."
+          "done": "Fourth file is refused with a message.",
+          "status": "done"
         },
         {
           "id": "T200",
           "title": "Client-side resize and compress to 1600px q0.8",
-          "done": "A 5MB photo uploads under 500KB."
+          "done": "A 5MB photo uploads under 500KB.",
+          "status": "done"
         },
         {
           "id": "T201",
           "title": "Thumbnails, remove buttons and the no-people warning copy",
-          "done": "Removing a thumbnail frees the slot."
+          "done": "Removing a thumbnail frees the slot.",
+          "status": "done"
         },
         {
           "id": "T202",
           "title": "Integrate the Turnstile widget",
-          "done": "Token is present at submit time."
+          "done": "Token is present at submit time.",
+          "status": "done"
         },
         {
           "id": "T203",
           "title": "Handle Turnstile expiry and re-challenge on retry",
-          "done": "Waiting out the token still allows a successful submit."
+          "done": "Waiting out the token still allows a successful submit.",
+          "status": "done"
         },
         {
           "id": "T204",
           "title": "Add the honeypot field, hidden from users and screen readers",
-          "done": "Field is aria-hidden and skipped in tab order."
+          "done": "Field is aria-hidden and skipped in tab order.",
+          "status": "done"
         },
         {
           "id": "T205",
           "title": "Generate clientRequestId once per form and reuse it on retry",
-          "done": "Two submits of the same form produce one submission."
+          "done": "Two submits of the same form produce one submission.",
+          "status": "done"
         },
         {
           "id": "T206",
           "title": "Persist the draft in localStorage",
-          "done": "Reloading restores fields and thumbnails."
+          "done": "Reloading restores fields and thumbnails.",
+          "status": "done"
         },
         {
           "id": "T207",
           "title": "Detect offline and show the retry message",
-          "done": "Form keeps the draft and explains what happened."
+          "done": "Form keeps the draft and explains what happened.",
+          "status": "done"
         },
         {
           "id": "T208",
           "title": "Wire the submit flow and 201 handling",
-          "done": "Success routes to confirmation with the reference."
+          "done": "Success routes to confirmation with the reference.",
+          "status": "done"
         },
         {
           "id": "T209",
           "title": "Build the confirmation screen",
-          "done": "Shows the reference, a short thank-you and a done button."
+          "done": "Shows the reference, a short thank-you and a done button.",
+          "status": "done"
         },
         {
           "id": "T210",
           "title": "Add the duplicate-submit guard",
-          "done": "Button disables while in flight."
+          "done": "Button disables while in flight.",
+          "status": "done"
         },
         {
           "id": "T211",
           "title": "Add the privacy notice page and consent line",
-          "done": "Link is reachable from every form."
+          "done": "Link is reachable from every form.",
+          "status": "done"
         },
         {
           "id": "T212",
           "title": "Capture and validate the ?src= QR tag",
-          "done": "Unknown values are ignored client-side and rejected server-side."
+          "done": "Unknown values are ignored client-side and rejected server-side.",
+          "status": "done"
         },
         {
           "id": "T213",
           "title": "Map every error status to a helpful message",
-          "done": "400, 403, 413, 415, 429 and 503 each have distinct copy."
+          "done": "400, 403, 413, 415, 429 and 503 each have distinct copy.",
+          "status": "done"
         },
         {
           "id": "T214",
           "title": "Accessibility pass: labels, focus order, landmarks",
-          "done": "Tab order matches visual order on all four forms."
+          "done": "Tab order matches visual order on all four forms.",
+          "status": "done"
         },
         {
           "id": "T215",
           "title": "Contrast and focus-visible pass",
-          "done": "All text meets WCAG AA contrast."
+          "done": "All text meets WCAG AA contrast.",
+          "status": "done"
         },
         {
           "id": "T216",
           "title": "Run axe on all four forms and fix findings",
-          "done": "Zero serious or critical violations."
+          "done": "Zero serious or critical violations.",
+          "status": "done"
         },
         {
           "id": "T217",
           "title": "Write customer/public/_headers with the final CSP",
-          "done": "CSP allows only pages.dev static assets, the Ts.net API and Turnstile."
+          "done": "CSP allows only pages.dev static assets, the Ts.net API and Turnstile.",
+          "status": "done"
         },
         {
           "id": "T218",
@@ -1263,12 +1375,14 @@
         {
           "id": "T220",
           "title": "Test on throttled 3G and check bundle size",
-          "done": "First meaningful paint under three seconds on Slow 3G."
+          "done": "First meaningful paint under three seconds on Slow 3G.",
+          "status": "done"
         },
         {
           "id": "T221",
           "title": "Respect prefers-color-scheme",
-          "done": "Text remains readable in both schemes."
+          "done": "Text remains readable in both schemes.",
+          "status": "done"
         },
         {
           "id": "T222",
@@ -1290,147 +1404,176 @@
         {
           "id": "T224",
           "title": "Scaffold admin/ with Vite, React, Refine and Ant Design",
-          "done": "Dev server runs with the Refine shell."
+          "done": "Dev server runs with the Refine shell.",
+          "status": "done"
         },
         {
           "id": "T225",
           "title": "Custom dataProvider: getList",
-          "done": "Table loads real submissions."
+          "done": "Table loads real submissions.",
+          "status": "done"
         },
         {
           "id": "T226",
           "title": "Custom dataProvider: getOne",
-          "done": "Detail request returns a flat record."
+          "done": "Detail request returns a flat record.",
+          "status": "done"
         },
         {
           "id": "T227",
           "title": "Custom dataProvider: create and update",
-          "done": "Edits persist through the manage routes."
+          "done": "Edits persist through the manage routes.",
+          "status": "done"
         },
         {
           "id": "T228",
           "title": "Custom method wrapper for status, notes and merges",
-          "done": "Non-CRUD calls return parsed data."
+          "done": "Non-CRUD calls return parsed data.",
+          "status": "done"
         },
         {
           "id": "T229",
           "title": "authProvider: login against Strapi users",
-          "done": "Valid credentials set the session."
+          "done": "Valid credentials set the session.",
+          "status": "done"
         },
         {
           "id": "T230",
           "title": "authProvider: check, getIdentity and logout",
-          "done": "Refresh keeps the session; logout clears it."
+          "done": "Refresh keeps the session; logout clears it.",
+          "status": "done"
         },
         {
           "id": "T231",
           "title": "authProvider: checkError redirects on 401",
-          "done": "Expired token returns to login."
+          "done": "Expired token returns to login.",
+          "status": "done"
         },
         {
           "id": "T232",
           "title": "Write the httpClient with JWT and the admin base URL",
-          "done": "No absolute API URLs are hard-coded outside it."
+          "done": "No absolute API URLs are hard-coded outside it.",
+          "status": "done"
         },
         {
           "id": "T233",
           "title": "Build the app shell, layout and routes",
-          "done": "All planned pages are reachable in the sidebar."
+          "done": "All planned pages are reachable in the sidebar.",
+          "status": "done"
         },
         {
           "id": "T234",
           "title": "Build the login page",
-          "done": "Error states for wrong credentials are shown."
+          "done": "Error states for wrong credentials are shown.",
+          "status": "done"
         },
         {
           "id": "T235",
           "title": "Submissions list columns",
-          "done": "Reference, type, status, priority, created and category visible."
+          "done": "Reference, type, status, priority, created and category visible.",
+          "status": "done"
         },
         {
           "id": "T236",
           "title": "List filters: type, status, priority, category, date range",
-          "done": "Filters combine correctly."
+          "done": "Filters combine correctly.",
+          "status": "done"
         },
         {
           "id": "T237",
           "title": "Search plus hasImages and isSpam filters",
-          "done": "Search matches product name and comments."
+          "done": "Search matches product name and comments.",
+          "status": "done"
         },
         {
           "id": "T238",
           "title": "Sort and pagination wiring",
-          "done": "Server-side page and sort reflected in the URL."
+          "done": "Server-side page and sort reflected in the URL.",
+          "status": "done"
         },
         {
           "id": "T239",
           "title": "Detail drawer: fields panel",
-          "done": "All captured fields render as text, never as HTML."
+          "done": "All captured fields render as text, never as HTML.",
+          "status": "done"
         },
         {
           "id": "T240",
           "title": "Detail drawer: image thumbnails",
-          "done": "Images load for authorised users only."
+          "done": "Images load for authorised users only.",
+          "status": "done"
         },
         {
           "id": "T241",
           "title": "Authenticated blob image viewer",
-          "done": "Full-size image opens without exposing a public URL."
+          "done": "Full-size image opens without exposing a public URL.",
+          "status": "done"
         },
         {
           "id": "T242",
           "title": "Detail drawer: status history timeline",
-          "done": "Every transition shows actor, time and reason."
+          "done": "Every transition shows actor, time and reason.",
+          "status": "done"
         },
         {
           "id": "T243",
           "title": "Notes list and composer",
-          "done": "A new note appears without a full reload."
+          "done": "A new note appears without a full reload.",
+          "status": "done"
         },
         {
           "id": "T244",
           "title": "Status change dialog limited to allowed transitions",
-          "done": "Illegal target statuses are not offered."
+          "done": "Illegal target statuses are not offered.",
+          "status": "done"
         },
         {
           "id": "T245",
           "title": "Priority change control",
-          "done": "Change persists and is audit-logged."
+          "done": "Change persists and is audit-logged.",
+          "status": "done"
         },
         {
           "id": "T246",
           "title": "Spam toggle with confirmation",
-          "done": "Spam submissions hide from default lists."
+          "done": "Spam submissions hide from default lists.",
+          "status": "done"
         },
         {
           "id": "T247",
           "title": "Error toasts and empty states",
-          "done": "No blank screens on failure."
+          "done": "No blank screens on failure.",
+          "status": "done"
         },
         {
           "id": "T248",
           "title": "Loading skeletons",
-          "done": "Lists and drawers show structure while loading."
+          "done": "Lists and drawers show structure while loading.",
+          "status": "done"
         },
         {
           "id": "T249",
           "title": "Role gate for Manager only",
-          "done": "Non-manager accounts see no manage routes."
+          "done": "Non-manager accounts see no manage routes.",
+          "status": "done"
         },
         {
           "id": "T250",
           "title": "Audit the dashboard for raw HTML rendering of customer text",
-          "done": "No dangerouslySetInnerHTML anywhere in the app."
+          "done": "No dangerouslySetInnerHTML anywhere in the app.",
+          "status": "done"
         },
         {
           "id": "T251",
           "title": "Build the admin into the gateway image",
-          "done": "Gateway serves the built SPA from the image."
+          "done": "Gateway serves the built SPA from the image.",
+          "status": "done"
         },
         {
           "id": "T252",
           "title": "Deploy and smoke test through the 8443 tailnet URL",
-          "done": "Login, list, detail and status change all work."
+          "done": "Login, list, detail and status change all work.",
+          "status": "done"
         },
         {
           "id": "T253",
@@ -1447,37 +1590,44 @@
         {
           "id": "T254",
           "title": "Demand groups list endpoint",
-          "done": "Returns groups with computed counts."
+          "done": "Returns groups with computed counts.",
+          "status": "done"
         },
         {
           "id": "T255",
           "title": "Demand groups create and edit endpoints",
-          "done": "Canonical name changes update normalizedName."
+          "done": "Canonical name changes update normalizedName.",
+          "status": "done"
         },
         {
           "id": "T256",
           "title": "Demand group merge endpoint",
-          "done": "Submissions move and the source group is marked merged."
+          "done": "Submissions move and the source group is marked merged.",
+          "status": "done"
         },
         {
           "id": "T257",
           "title": "Normalisation service for product names and brands",
-          "done": "Accents, punctuation, casing and size tokens are handled."
+          "done": "Accents, punctuation, casing and size tokens are handled.",
+          "status": "done"
         },
         {
           "id": "T258",
           "title": "Matcher job: fetch candidates with pg_trgm similarity",
-          "done": "Only unprocessed missing_product and product_suggestion rows are scanned."
+          "done": "Only unprocessed missing_product and product_suggestion rows are scanned.",
+          "status": "done"
         },
         {
           "id": "T259",
           "title": "Scoring with brand and category boosts",
-          "done": "Same brand and category rank above string-only matches."
+          "done": "Same brand and category rank above string-only matches.",
+          "status": "done"
         },
         {
           "id": "T260",
           "title": "Create up to three MatchSuggestion rows",
-          "done": "Each row stores its score and status suggested."
+          "done": "Each row stores its score and status suggested.",
+          "status": "done"
         },
         {
           "id": "T261",

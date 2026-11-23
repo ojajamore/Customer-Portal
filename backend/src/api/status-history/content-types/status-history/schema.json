@@ -46,6 +46,10 @@
     "reason": {
       "type": "text",
       "maxLength": 500
+    },
+    "actorLabel": {
+      "type": "string",
+      "maxLength": 120
     }
   }
 }

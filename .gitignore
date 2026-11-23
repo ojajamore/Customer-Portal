@@ -46,6 +46,7 @@ spikes/**/dist/
 
 # Tool state
 .wrangler/
+.opencode/
 
 # Spike inputs (personal photos, not source)
 spikes/images/*.jpeg

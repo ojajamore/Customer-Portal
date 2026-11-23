@@ -126,6 +126,10 @@
       "type": "boolean",
       "default": false
     },
+    "alert": {
+      "type": "boolean",
+      "default": false
+    },
     "source": {
       "type": "enumeration",
       "enum": [

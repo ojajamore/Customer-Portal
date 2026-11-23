@@ -1,0 +1,408 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f4ee;
+  --surface: #fffdf8;
+  --ink: #1b201a;
+  --muted: #53604e;
+  --line: #d7dccf;
+  --accent: #176b52;
+  --accent-ink: #ffffff;
+  --error: #a32626;
+  --radius: 14px;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #141713;
+    --surface: #1d221c;
+    --ink: #f2f4ee;
+    --muted: #b7c2b1;
+    --line: #384035;
+    --accent: #5fd0a5;
+    --accent-ink: #0b1d16;
+    --error: #ff9c9c;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px;
+  caret-color: var(--accent);
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button:active,
+.choice:active,
+.button:active {
+  transform: scale(0.985);
+}
+
+.page {
+  width: min(100% - 2rem, 44rem);
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 1.5rem) 0
+    calc(env(safe-area-inset-bottom, 0px) + 2.5rem);
+}
+
+.narrow {
+  width: min(100% - 2rem, 34rem);
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  max-width: 18ch;
+  margin-bottom: 0.75rem;
+  font-size: clamp(2rem, 8vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.masthead {
+  margin-bottom: 2rem;
+}
+
+.brand {
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.lede {
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.choices {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 5.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 120ms ease-out, border-color 120ms ease-out;
+}
+
+.choice-copy {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.choice-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.choice-description {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.choice-arrow {
+  width: 0.6rem;
+  height: 0.6rem;
+  flex: 0 0 auto;
+  border-top: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover {
+    border-color: var(--accent);
+  }
+}
+
+.quiet,
+.hint,
+.counter {
+  color: var(--muted);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.form-header {
+  margin-bottom: 1.5rem;
+}
+
+form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.fields {
+  display: grid;
+  gap: 1rem;
+}
+
+.optional {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field label,
+.field legend {
+  padding: 0;
+  font-weight: 650;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.counter {
+  margin: 0;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: var(--error);
+  font-weight: 600;
+}
+
+.form-error {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--error);
+  border-radius: 10px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.offline {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.turnstile-field {
+  display: grid;
+  gap: 0.4rem;
+  min-height: 4.5rem;
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.consent {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.thumbnails {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumbnails li {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.thumbnails img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--line);
+  object-fit: cover;
+}
+
+.remove-photo {
+  min-height: 2.2rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+
+.confirmation {
+  text-align: left;
+}
+
+.success-mark {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1.25rem;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  position: relative;
+}
+
+.success-mark::after {
+  content: "";
+  position: absolute;
+  left: 0.7rem;
+  top: 0.45rem;
+  width: 0.9rem;
+  height: 1.25rem;
+  border-right: 3px solid var(--accent);
+  border-bottom: 3px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.reference {
+  padding: 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 1.05rem;
+}
+
+.reference strong {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.3rem;
+  letter-spacing: 0.02em;
+}

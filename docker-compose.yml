@@ -64,9 +64,7 @@ services:
       ENCRYPTION_KEY: ${STRAPI_ENCRYPTION_KEY:?Set STRAPI_ENCRYPTION_KEY}
 
       PRIVATE_UPLOAD_DIR: /opt/app/private-uploads
-      CORS_ORIGINS: ${PORTAL_ORIGIN:?Set PORTAL_ORIGIN}
-      TAILNET_ORIGIN: ${PUBLIC_API_ORIGIN:?Set PUBLIC_API_ORIGIN}
-      ADMIN_ORIGIN: ${ADMIN_ORIGIN:?Set ADMIN_ORIGIN}
+      CORS_ORIGINS: ${PORTAL_ORIGIN:?Set PORTAL_ORIGIN},https://${TAILNET_HOST:?Set TAILNET_HOST}:8443
 
       TAILSCALE_IDENTITY_HEADER: ${TAILSCALE_IDENTITY_HEADER:-Tailscale-User-Login}
       REQUIRE_TAILSCALE_IDENTITY: ${REQUIRE_TAILSCALE_IDENTITY:-true}
@@ -87,6 +85,8 @@ services:
       ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
     volumes:
       - private_uploads:/opt/app/private-uploads
+      - ./contracts:/opt/contracts:ro
+      - ./scripts:/opt/scripts:ro
     ports:
       - "127.0.0.1:1337:1337"        # local Strapi admin only; never tunnelled
     depends_on:
@@ -116,10 +116,8 @@ services:
     restart: unless-stopped
     environment:
       TZ: ${TZ:-Europe/London}
-      NGINX_ENVSUBST_FILTER: ^(PUBLIC_API_ORIGIN|ADMIN_ORIGIN|PORTAL_ORIGIN)
-      PUBLIC_API_ORIGIN: ${PUBLIC_API_ORIGIN:?Set PUBLIC_API_ORIGIN}
-      ADMIN_ORIGIN: ${ADMIN_ORIGIN:?Set ADMIN_ORIGIN}
-      PORTAL_ORIGIN: ${PORTAL_ORIGIN:?Set PORTAL_ORIGIN}
+      NGINX_ENVSUBST_FILTER: ^TAILNET_HOST
+      TAILNET_HOST: ${TAILNET_HOST:?Set TAILNET_HOST}
     ports:
       # Host 8080 belongs to the unrelated ojaja-ops stack; see AD-12.
       - "127.0.0.1:8090:8080"        # public allow-list, reached by Tailscale Funnel on 443

@@ -30,7 +30,7 @@
     "sourceTag": 32,
     "images": {
       "max": 3,
-      "maxBytesEach": 6291456,
+      "maxBytesEach": 5242880,
       "outputMimeType": "image/webp",
       "acceptedInputMimeTypes": ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"],
       "maxEdgePixels": 2000,

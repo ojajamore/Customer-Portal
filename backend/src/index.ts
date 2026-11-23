@@ -1,20 +1,17 @@
-// import type { Core } from '@strapi/strapi';
+import { statusHistoryMiddleware } from './middlewares/status-history';
+import { getContract } from './services/contract';
+import { applyPermissions } from './services/permissions';
+import { ensureUploadQuotaTable } from './services/upload-quota';
 
 export default {
-  /**
-   * An asynchronous register function that runs before
-   * your application is initialized.
-   *
-   * This gives you an opportunity to extend code.
-   */
-  register(/* { strapi }: { strapi: Core.Strapi } */) {},
+  register({ strapi }: any) {
+    strapi.documents.use(statusHistoryMiddleware);
+    strapi.log.info('registered status history middleware');
+  },
 
-  /**
-   * An asynchronous bootstrap function that runs before
-   * your application gets started.
-   *
-   * This gives you an opportunity to set up your data model,
-   * run jobs, or perform some special logic.
-   */
-  bootstrap(/* { strapi }: { strapi: Core.Strapi } */) {},
+  async bootstrap({ strapi }: any) {
+    getContract();
+    await ensureUploadQuotaTable(strapi);
+    await applyPermissions(strapi);
+  },
 };

@@ -27,8 +27,9 @@ async function verifyTurnstile(token, ip) {
 
 const server = createServer(async (req, res) => {
   const origin = req.headers.origin || "";
+  const allowedOrigins = (process.env.CORS_ORIGINS || "").split(",").map((value) => value.trim()).filter(Boolean);
   const cors = {
-    "Access-Control-Allow-Origin": origin || "*",
+    "Access-Control-Allow-Origin": allowedOrigins.includes(origin) ? origin : "",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Cf-Turnstile-Response",
     "Access-Control-Expose-Headers": "Access-Control-Allow-Origin, Access-Control-Allow-Methods, Access-Control-Max-Age",
