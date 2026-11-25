@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-11-25T18:13:08.157Z",
+  "origin": "https://yvos-feedback.pages.dev",
+  "path": "/",
+  "codes": [
+    {
+      "id": "aisle-1",
+      "label": "Aisle 1",
+      "src": "aisle1",
+      "url": "https://yvos-feedback.pages.dev/?src=aisle1",
+      "file": "qr-codes/aisle-1.svg"
+    },
+    {
+      "id": "aisle-2",
+      "label": "Aisle 2",
+      "src": "aisle2",
+      "url": "https://yvos-feedback.pages.dev/?src=aisle2",
+      "file": "qr-codes/aisle-2.svg"
+    },
+    {
+      "id": "aisle-3",
+      "label": "Aisle 3",
+      "src": "aisle3",
+      "url": "https://yvos-feedback.pages.dev/?src=aisle3",
+      "file": "qr-codes/aisle-3.svg"
+    }
+  ]
+}

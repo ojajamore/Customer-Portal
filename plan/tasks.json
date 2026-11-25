@@ -1998,7 +1998,8 @@
         {
           "id": "T319",
           "title": "Generate QR codes per aisle with src tags",
-          "done": "Each code resolves to the portal with the right src."
+          "done": "Each code resolves to the portal with the right src.",
+          "status": "done"
         },
         {
           "id": "T320",

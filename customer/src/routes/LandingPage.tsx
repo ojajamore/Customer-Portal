@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { submissionTypes, type SubmissionType } from '../lib/contract';
+import { Link, useLocation } from 'react-router-dom';
+import { contract, submissionTypes, type SubmissionType } from '../lib/contract';
 
 const COPY: Record<SubmissionType, { title: string; description: string }> = {
   missing_product: {
@@ -21,6 +21,12 @@ const COPY: Record<SubmissionType, { title: string; description: string }> = {
 };
 
 export default function LandingPage() {
+  const location = useLocation();
+  const srcParam = new URLSearchParams(location.search).get('src');
+  const src = srcParam && contract.sourceTags.allowed.includes(srcParam)
+    ? `?src=${encodeURIComponent(srcParam)}`
+    : '';
+
   return (
     <main className="page landing">
       <header className="masthead">
@@ -36,7 +42,7 @@ export default function LandingPage() {
         <ol className="choices">
           {submissionTypes.map((type) => (
             <li key={type}>
-              <Link className="choice" to={`/submit/${type}`}>
+              <Link className="choice" to={`/submit/${type}${src}`}>
                 <span className="choice-copy">
                   <span className="choice-title">{COPY[type].title}</span>
                   <span className="choice-description">{COPY[type].description}</span>

@@ -1,0 +1,8 @@
+{
+  "path": "/",
+  "placements": [
+    { "id": "aisle-1", "label": "Aisle 1", "src": "aisle1" },
+    { "id": "aisle-2", "label": "Aisle 2", "src": "aisle2" },
+    { "id": "aisle-3", "label": "Aisle 3", "src": "aisle3" }
+  ]
+}

@@ -149,6 +149,9 @@
       "enum": [
         "shelf",
         "aisle",
+        "aisle1",
+        "aisle2",
+        "aisle3",
         "checkout",
         "receipt",
         "poster",

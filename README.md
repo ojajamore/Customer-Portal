@@ -119,6 +119,18 @@ Validate the shared contract after editing `contracts/submission-rules.json`:
 node scripts/validate-contracts.mjs   # no npm install needed; exits 1 on drift from the TDD
 ```
 
+Generate in-store QR codes from `scripts/qr-placements.json`. Each code opens the
+portal with its own validated `src` tag, and the printed URL is recorded in
+`qr-codes\manifest.json`:
+
+```powershell
+node scripts/generate-qr.mjs          # writes qr-codes/*.svg and manifest.json
+node scripts/generate-qr.mjs --force  # reprint after changing origin or tags
+```
+
+The generator reads `PORTAL_ORIGIN` from `.env`; a tailnet rename does not change
+the shopper URL, but reprint if the Pages origin or placement tags change.
+
 Regenerate the plan and board after editing `plan/tasks.json`:
 
 ```powershell
@@ -249,4 +261,4 @@ traffic and NAT observations.
 
 ## Status
 
-Sprint **S11 — Operations and hardening**. See `IMPLEMENTATION_PLAN.md` §3 for the plan.
+Sprint **S12 — Pilot launch**. See `IMPLEMENTATION_PLAN.md` §3 for the plan.

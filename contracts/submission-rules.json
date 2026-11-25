@@ -174,7 +174,7 @@
   ],
   "sourceTags": {
     "$comment": "Placement codes carried in the QR link as ?src=<tag>. Anything else is rejected with 400 rather than stored, so reports cannot be polluted by hand-edited URLs. Business confirms the final list before the QR codes are printed.",
-    "allowed": ["shelf", "aisle", "checkout", "receipt", "poster", "leaflet", "online", "direct"],
+    "allowed": ["shelf", "aisle", "aisle1", "aisle2", "aisle3", "checkout", "receipt", "poster", "leaflet", "online", "direct"],
     "fallback": "direct"
   },
   "reference": {

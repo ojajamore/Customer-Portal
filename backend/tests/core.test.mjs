@@ -115,5 +115,8 @@ test('status transitions come from the contract', () => {
 
 test('source tags fall back to the contract default', () => {
   assert.equal(normalizeSource('aisle'), 'aisle');
+  assert.equal(normalizeSource('aisle1'), 'aisle1');
+  assert.equal(normalizeSource('aisle2'), 'aisle2');
+  assert.equal(normalizeSource('aisle3'), 'aisle3');
   assert.equal(normalizeSource('unknown'), contract.sourceTags.fallback);
 });
