@@ -1883,7 +1883,8 @@
         {
           "id": "T301",
           "title": "Urgent email alert on food_safety submissions",
-          "done": "Email arrives within a minute of submission."
+          "done": "Email arrives within a minute of submission.",
+          "status": "done"
         },
         {
           "id": "T302",
