@@ -42,45 +42,69 @@ function handleUnauthorized(): void {
   if (!window.location.pathname.endsWith('/login')) window.location.assign('/login');
 }
 
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const url = adminApiUrl(path, options.params);
-
+const buildHeaders = (options: RequestOptions): Record<string, string> => {
   const token = options.anonymous ? null : window.localStorage.getItem(TOKEN_KEY);
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (options.payload !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+};
 
-  const response = await fetch(url.toString(), {
+const parseBody = async (response: Response): Promise<unknown> => {
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+};
+
+const throwFailure = async (response: Response): Promise<never> => {
+  const body = (await parseBody(response)) as {
+    error?: { code?: string; message?: string; details?: unknown[] };
+  } | null;
+  throw new HttpError(
+    response.status,
+    body?.error?.code ?? 'REQUEST_FAILED',
+    body?.error?.message ?? `Request failed with status ${response.status}`,
+    body?.error?.details ?? [],
+  );
+};
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await fetch(adminApiUrl(path, options.params).toString(), {
     method: options.method ?? 'GET',
-    headers,
+    headers: buildHeaders(options),
     body: options.payload === undefined ? undefined : JSON.stringify(options.payload),
     credentials: 'omit',
     signal: options.signal,
   });
-
-  const text = await response.text();
-  let body: unknown = null;
-  if (text) {
-    try {
-      body = JSON.parse(text) as unknown;
-    } catch {
-      body = null;
-    }
-  }
-
   if (response.status === 401 && !options.anonymous) handleUnauthorized();
+  if (!response.ok) await throwFailure(response);
+  return (await parseBody(response)) as T;
+}
 
-  if (!response.ok) {
-    const failure = body as {
-      error?: { code?: string; message?: string; details?: unknown[] };
-    } | null;
-    throw new HttpError(
-      response.status,
-      failure?.error?.code ?? 'REQUEST_FAILED',
-      failure?.error?.message ?? `Request failed with status ${response.status}`,
-      failure?.error?.details ?? [],
-    );
-  }
+const filenameFromDisposition = (value: string | null): string | undefined =>
+  value?.match(/filename="?([^"]+)"?/i)?.[1];
 
-  return body as T;
+export async function downloadFile(
+  path: string,
+  options: RequestOptions = {},
+): Promise<{ blob: Blob; filename?: string; headers: Headers }> {
+  const headers = buildHeaders(options);
+  delete headers.Accept;
+  const response = await fetch(adminApiUrl(path, options.params).toString(), {
+    method: options.method ?? 'GET',
+    headers,
+    credentials: 'omit',
+    signal: options.signal,
+  });
+  if (response.status === 401 && !options.anonymous) handleUnauthorized();
+  if (!response.ok) await throwFailure(response);
+  return {
+    blob: await response.blob(),
+    filename: filenameFromDisposition(response.headers.get('Content-Disposition')),
+    headers: response.headers,
+  };
 }

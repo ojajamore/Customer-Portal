@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTable } from '@refinedev/antd';
 import {
   Button,
+  Card,
   Empty,
   Form,
   Input,
@@ -12,6 +13,7 @@ import {
   Table,
   Tag,
 } from 'antd';
+import WeeklyTrend from '../components/WeeklyTrend';
 import { apiRequest, HttpError } from '../lib/http';
 import { useCategories } from '../lib/options';
 
@@ -34,6 +36,32 @@ type GroupForm = {
 
 type MergeForm = { targetId: string; sourceIds: string[] };
 
+type GroupSubmission = {
+  documentId: string;
+  reference?: string | null;
+  productName?: string | null;
+  brand?: string | null;
+};
+
+type SplitForm = { canonicalName: string; brand?: string; submissionIds: string[] };
+
+type TrendPoint = { week: string; count: number };
+
+type RankedGroup = {
+  documentId: string;
+  canonicalName: string;
+  normalizedName: string;
+  brand?: string | null;
+  status: string;
+  submissionCount: number;
+  weeklyTrend: TrendPoint[];
+};
+
+type ProductAnalytics = {
+  data: RankedGroup[];
+  meta: { weeks: number; from: string; to: string };
+};
+
 const failedMessage = (error: unknown): string =>
   error instanceof HttpError || error instanceof Error ? error.message : 'Request failed';
 
@@ -47,12 +75,35 @@ export default function DemandGroupsPage() {
   const [editing, setEditing] = useState<Group | undefined>();
   const [formOpen, setFormOpen] = useState(false);
   const [mergeOpen, setMergeOpen] = useState(false);
+  const [splitOpen, setSplitOpen] = useState(false);
+  const [splitting, setSplitting] = useState(false);
+  const [splitGroup, setSplitGroup] = useState<Group | undefined>();
+  const [splitSubmissions, setSplitSubmissions] = useState<GroupSubmission[]>([]);
+  const [splitLoading, setSplitLoading] = useState(false);
   const [form] = Form.useForm<GroupForm>();
   const [mergeForm] = Form.useForm<MergeForm>();
+  const [splitForm] = Form.useForm<SplitForm>();
+  const [ranking, setRanking] = useState<ProductAnalytics | null>(null);
+  const [rankingLoading, setRankingLoading] = useState(true);
 
   useEffect(() => {
     if (tableQueryResult.isError) message.error('Demand groups could not be loaded.');
   }, [tableQueryResult.isError]);
+
+  const loadRanking = useCallback(async () => {
+    setRankingLoading(true);
+    try {
+      setRanking(await apiRequest<ProductAnalytics>('/api/manage/analytics/products'));
+    } catch (error) {
+      message.error(failedMessage(error));
+    } finally {
+      setRankingLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadRanking();
+  }, [loadRanking]);
 
   const openForm = (group?: Group): void => {
     setEditing(group);
@@ -78,6 +129,7 @@ export default function DemandGroupsPage() {
       message.success(editing ? 'Demand group updated' : 'Demand group created');
       setFormOpen(false);
       await tableQueryResult.refetch();
+      await loadRanking();
     } catch (error) {
       message.error(failedMessage(error));
     }
@@ -93,8 +145,52 @@ export default function DemandGroupsPage() {
       setMergeOpen(false);
       mergeForm.resetFields();
       await tableQueryResult.refetch();
+      await loadRanking();
     } catch (error) {
       message.error(failedMessage(error));
+    }
+  };
+
+  const openSplit = async (group: Group): Promise<void> => {
+    setSplitGroup(group);
+    splitForm.setFieldsValue({
+      canonicalName: '',
+      brand: group.brand ?? undefined,
+      submissionIds: [],
+    });
+    setSplitSubmissions([]);
+    setSplitOpen(true);
+    setSplitLoading(true);
+    try {
+      const result = await apiRequest<{ data: GroupSubmission[] }>(
+        `/api/manage/demand-groups/${group.id}/submissions`,
+      );
+      setSplitSubmissions(result.data ?? []);
+    } catch (error) {
+      message.error(failedMessage(error));
+    } finally {
+      setSplitLoading(false);
+    }
+  };
+
+  const split = async (values: SplitForm): Promise<void> => {
+    if (!splitGroup) return;
+    setSplitting(true);
+    try {
+      await apiRequest(`/api/manage/demand-groups/${splitGroup.id}/split`, {
+        method: 'POST',
+        payload: values,
+      });
+      message.success('Submissions split into a new group');
+      setSplitOpen(false);
+      setSplitGroup(undefined);
+      splitForm.resetFields();
+      await tableQueryResult.refetch();
+      await loadRanking();
+    } catch (error) {
+      message.error(failedMessage(error));
+    } finally {
+      setSplitting(false);
     }
   };
 
@@ -107,8 +203,73 @@ export default function DemandGroupsPage() {
         </Button>
         <Button onClick={() => setMergeOpen(true)}>Merge groups</Button>
       </Space>
+      <Card
+        className="demand-ranking"
+        title="Demand ranking"
+        extra={
+          ranking?.meta ? (
+            <span className="muted">
+              {ranking.meta.weeks} weeks · {ranking.meta.from} to {ranking.meta.to}
+            </span>
+          ) : null
+        }
+      >
+        <Table<RankedGroup>
+          className="demand-ranking-table"
+          rowKey="documentId"
+          dataSource={ranking?.data ?? []}
+          loading={rankingLoading}
+          pagination={false}
+          size="small"
+          scroll={{ x: 720 }}
+          locale={{ emptyText: <Empty description="No ranked demand groups yet" /> }}
+        >
+          <Table.Column
+            title="Rank"
+            width={64}
+            render={(_: unknown, __: RankedGroup, index: number) => (
+              <span className="rank-cell">{index + 1}</span>
+            )}
+          />
+          <Table.Column
+            dataIndex="canonicalName"
+            title="Product"
+            render={(value: string, record: RankedGroup) => (
+              <div className="ranked-product">
+                <strong>{value}</strong>
+                <span className="muted">
+                  {record.brand ? `${record.brand} · ` : ''}
+                  {record.normalizedName}
+                </span>
+              </div>
+            )}
+          />
+          <Table.Column
+            dataIndex="submissionCount"
+            title="Submissions"
+            width={110}
+            render={(value: number) => <strong>{value}</strong>}
+          />
+          <Table.Column
+            dataIndex="weeklyTrend"
+            title="Weekly trend"
+            width={240}
+            render={(points: TrendPoint[], record: RankedGroup) => (
+              <WeeklyTrend points={points ?? []} label={record.canonicalName} />
+            )}
+          />
+          <Table.Column
+            dataIndex="status"
+            title="Status"
+            width={100}
+            render={(value: string) => <Tag>{value ?? 'active'}</Tag>}
+          />
+        </Table>
+      </Card>
+      <h3 className="demand-groups-heading">Manage groups</h3>
       <Table
         {...tableProps}
+        className="manage-groups-table"
         rowKey="id"
         loading={tableQueryResult.isLoading}
         locale={{ emptyText: <Empty description="No demand groups yet" /> }}
@@ -130,9 +291,14 @@ export default function DemandGroupsPage() {
         <Table.Column
           title="Actions"
           render={(_: unknown, record: Group) => (
-            <Button size="small" onClick={() => openForm(record)}>
-              Edit
-            </Button>
+            <Space wrap>
+              <Button size="small" onClick={() => openForm(record)}>
+                Edit
+              </Button>
+              <Button size="small" onClick={() => void openSplit(record)}>
+                Split
+              </Button>
+            </Space>
           )}
         />
       </Table>
@@ -195,6 +361,41 @@ export default function DemandGroupsPage() {
               options={(tableProps.dataSource ?? []).map((group) => ({
                 value: String(group.id),
                 label: group.canonicalName ?? String(group.id),
+              }))}
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      <Modal
+        open={splitOpen}
+        title={`Split ${splitGroup?.canonicalName ?? 'group'}`}
+        onCancel={() => setSplitOpen(false)}
+        onOk={() => splitForm.submit()}
+        confirmLoading={splitting}
+      >
+        <Form form={splitForm} layout="vertical" onFinish={split}>
+          <Form.Item
+            label="New group name"
+            name="canonicalName"
+            rules={[{ required: true, message: 'Enter a name' }]}
+          >
+            <Input maxLength={120} />
+          </Form.Item>
+          <Form.Item label="Brand" name="brand">
+            <Input maxLength={80} />
+          </Form.Item>
+          <Form.Item
+            label="Submissions to move"
+            name="submissionIds"
+            rules={[{ required: true, message: 'Choose at least one submission' }]}
+          >
+            <Select
+              mode="multiple"
+              loading={splitLoading}
+              options={splitSubmissions.map((submission) => ({
+                value: submission.documentId,
+                label: `${submission.reference ?? submission.documentId} — ${submission.productName ?? 'Untitled'}`,
               }))}
             />
           </Form.Item>

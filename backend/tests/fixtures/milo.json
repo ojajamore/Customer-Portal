@@ -1,0 +1,105 @@
+{
+  "submissions": [
+    {
+      "documentId": "sub-cereal",
+      "reference": "REF-MILO-CEREAL",
+      "productName": "MILO® Cereal 500 g",
+      "normalizedName": "milo cereal",
+      "brand": "Nestlé S.A.",
+      "categoryId": 4
+    },
+    {
+      "documentId": "sub-drink",
+      "reference": "REF-MILO-DRINK",
+      "productName": "Milo Chocolate Drink 250mL",
+      "normalizedName": "milo chocolate drink",
+      "brand": "Nestlé S.A.",
+      "categoryId": 5
+    },
+    {
+      "documentId": "sub-powder",
+      "reference": "REF-MILO-POWDER",
+      "productName": "Milo Powder 400g",
+      "normalizedName": "milo powder",
+      "brand": "Nestlé S.A.",
+      "categoryId": 6
+    }
+  ],
+  "groups": [
+    {
+      "documentId": "grp-cereal",
+      "canonicalName": "Milo Cereal",
+      "normalizedName": "milo cereal",
+      "brand": "Nestlé S.A.",
+      "categoryId": 4
+    },
+    {
+      "documentId": "grp-drink",
+      "canonicalName": "Milo Chocolate Drink",
+      "normalizedName": "milo chocolate drink",
+      "brand": "Nestlé S.A.",
+      "categoryId": 5
+    },
+    {
+      "documentId": "grp-powder",
+      "canonicalName": "Milo Powder",
+      "normalizedName": "milo powder",
+      "brand": "Nestlé S.A.",
+      "categoryId": 6
+    }
+  ],
+  "candidates": [
+    {
+      "submissionId": "sub-cereal",
+      "groupId": "grp-cereal",
+      "textScore": 0.96
+    },
+    {
+      "submissionId": "sub-cereal",
+      "groupId": "grp-drink",
+      "textScore": 0.51
+    },
+    {
+      "submissionId": "sub-cereal",
+      "groupId": "grp-powder",
+      "textScore": 0.42
+    },
+    {
+      "submissionId": "sub-drink",
+      "groupId": "grp-cereal",
+      "textScore": 0.46
+    },
+    {
+      "submissionId": "sub-drink",
+      "groupId": "grp-drink",
+      "textScore": 0.97
+    },
+    {
+      "submissionId": "sub-drink",
+      "groupId": "grp-powder",
+      "textScore": 0.48
+    },
+    {
+      "submissionId": "sub-powder",
+      "groupId": "grp-cereal",
+      "textScore": 0.41
+    },
+    {
+      "submissionId": "sub-powder",
+      "groupId": "grp-drink",
+      "textScore": 0.47
+    },
+    {
+      "submissionId": "sub-powder",
+      "groupId": "grp-powder",
+      "textScore": 0.98
+    }
+  ],
+  "expected": {
+    "suggestions": [
+      ["sub-powder", "grp-powder"],
+      ["sub-drink", "grp-drink"],
+      ["sub-cereal", "grp-cereal"]
+    ]
+  }
+}

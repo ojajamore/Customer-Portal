@@ -1,7 +1,9 @@
 import {
   createDemandGroup,
+  listDemandGroupSubmissions,
   listDemandGroups,
   mergeDemandGroups,
+  splitDemandGroup,
   updateDemandGroup,
 } from '../../../services/demand-groups';
 import { errorBody, toApiError } from '../../../services/errors';
@@ -44,6 +46,31 @@ export default {
       ctx.body = await mergeDemandGroups(
         body.targetId,
         body.sourceIds,
+        ctx.state.user?.email ?? ctx.state.user?.username,
+      );
+    } catch (error) {
+      const apiError = toApiError(error);
+      ctx.status = apiError.status;
+      ctx.body = errorBody(apiError);
+    }
+  },
+
+  async manageSubmissions(ctx: any) {
+    try {
+      ctx.body = await listDemandGroupSubmissions(ctx.params.id);
+    } catch (error) {
+      const apiError = toApiError(error);
+      ctx.status = apiError.status;
+      ctx.body = errorBody(apiError);
+    }
+  },
+
+  async manageSplit(ctx: any) {
+    try {
+      ctx.status = 201;
+      ctx.body = await splitDemandGroup(
+        ctx.params.id,
+        ctx.request?.body ?? {},
         ctx.state.user?.email ?? ctx.state.user?.username,
       );
     } catch (error) {

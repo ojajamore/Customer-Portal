@@ -8,12 +8,13 @@ import {
 } from '../lib/images';
 
 type Props = {
+  label?: string;
   value: File[];
   onChange: (files: File[]) => void;
   error?: string;
 };
 
-export default function ImagePicker({ value, onChange, error }: Props) {
+export default function ImagePicker({ label = 'Photos (optional)', value, onChange, error }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
   const [previews, setPreviews] = useState<{ url: string; name: string }[]>([]);
@@ -45,7 +46,7 @@ export default function ImagePicker({ value, onChange, error }: Props) {
 
   return (
     <fieldset className="field image-field">
-      <legend id="images-legend">Photos (optional)</legend>
+      <legend id="images-legend">{label}</legend>
       <p className="hint">{imageWarning}</p>
       <input
         ref={inputRef}

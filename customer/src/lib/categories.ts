@@ -3,17 +3,32 @@ import { apiOrigin } from './api';
 
 export type Category = { id: string; name: string; slug: string };
 
-const CACHE_KEY = 'yvos.categories.v1';
+const CACHE_KEY = 'yvos.categories.v2';
 
 const FALLBACK: Category[] = [
-  { id: 'fruit-vegetables', name: 'Fruit & Vegetables', slug: 'fruit-vegetables' },
+  { id: 'cosmetics', name: 'Cosmetics', slug: 'cosmetics' },
+  { id: 'household-and-cleaning', name: 'Household and Cleaning', slug: 'household-and-cleaning' },
+  { id: 'tissues', name: 'Tissues', slug: 'tissues' },
+  { id: 'toiletries-and-dishwashing', name: 'Toiletries and Dishwashing', slug: 'toiletries-and-dishwashing' },
+  { id: 'baby-care-products', name: 'Baby Care Products', slug: 'baby-care-products' },
+  { id: 'appliances', name: 'Appliances', slug: 'appliances' },
+  { id: 'perfumes', name: 'Perfumes', slug: 'perfumes' },
+  { id: 'spices-and-condiment', name: 'Spices and Condiment', slug: 'spices-and-condiment' },
+  { id: 'beer', name: 'Beer', slug: 'beer' },
+  { id: 'assorted-malt-drink', name: 'Assorted Malt Drink', slug: 'assorted-malt-drink' },
+  { id: 'tiger-nut', name: 'Tiger Nut', slug: 'tiger-nut' },
+  { id: 'ice-cream', name: 'Ice Cream', slug: 'ice-cream' },
+  { id: 'farm-market', name: 'Farm Market', slug: 'farm-market' },
+  { id: 'yoghurt', name: 'Yoghurt', slug: 'yoghurt' },
+  { id: 'water-and-drinks', name: 'Water and Drinks', slug: 'water-and-drinks' },
+  { id: 'wine-and-liquor', name: 'Wine and Liquor', slug: 'wine-and-liquor' },
+  { id: 'drinks-and-juice', name: 'Drinks and Juice', slug: 'drinks-and-juice' },
+  { id: 'soft-drinks', name: 'Soft Drinks', slug: 'soft-drinks' },
+  { id: 'beverages', name: 'Beverages', slug: 'beverages' },
+  { id: 'breakfast-and-cereal', name: 'Breakfast and Cereal', slug: 'breakfast-and-cereal' },
+  { id: 'nuts-and-chips', name: 'Nuts and Chips', slug: 'nuts-and-chips' },
+  { id: 'biscuits', name: 'Biscuits', slug: 'biscuits' },
   { id: 'bakery', name: 'Bakery', slug: 'bakery' },
-  { id: 'dairy-eggs', name: 'Dairy & Eggs', slug: 'dairy-eggs' },
-  { id: 'meat-fish', name: 'Meat & Fish', slug: 'meat-fish' },
-  { id: 'frozen-foods', name: 'Frozen Foods', slug: 'frozen-foods' },
-  { id: 'pantry', name: 'Pantry', slug: 'pantry' },
-  { id: 'drinks', name: 'Drinks', slug: 'drinks' },
-  { id: 'household', name: 'Household', slug: 'household' },
   { id: 'other', name: 'Other', slug: 'other' },
 ];
 

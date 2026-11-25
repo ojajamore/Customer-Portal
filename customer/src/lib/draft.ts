@@ -1,7 +1,9 @@
-const PREFIX = 'yvos.draft.v1.';
+import type { FormValues } from './forms';
+
+const PREFIX = 'yvos.draft.v2.';
 
 export type StoredDraft = {
-  values: Record<string, string>;
+  values: FormValues;
   images: string[];
 };
 
@@ -40,7 +42,7 @@ function dataUrlToFile(dataUrl: string, index: number): File {
   return new File([bytes], `draft-${index}.webp`, { type: mime });
 }
 
-export async function saveDraft(type: string, values: Record<string, string>, files: File[]): Promise<void> {
+export async function saveDraft(type: string, values: FormValues, files: File[]): Promise<void> {
   try {
     const images = await Promise.all(files.map(fileToDataUrl));
     window.localStorage.setItem(`${PREFIX}${type}`, JSON.stringify({ values, images }));

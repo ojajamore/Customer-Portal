@@ -23,8 +23,12 @@ const MESSAGES: Record<number, string> = {
   413: 'Your photos are too large. Try fewer or smaller photos.',
   415: 'One of the photos is not a supported format.',
   429: 'Too many submissions in a short time. Please wait a moment and try again.',
-  503: 'We could not reach us right now. Your answers are saved on this device.',
+  502: 'The feedback service is temporarily unavailable. Please try again.',
+  503: 'We could not send your feedback right now. Your answers are saved on this device.',
 };
+
+const MAX_ATTEMPTS = 2;
+const ATTEMPT_TIMEOUT_MS = 20_000;
 
 export function apiOrigin(): string {
   const configured = import.meta.env.VITE_API_ORIGIN as string | undefined;
@@ -33,7 +37,7 @@ export function apiOrigin(): string {
 }
 
 export async function submitSubmission(
-  data: Record<string, string>,
+  data: Record<string, unknown>,
   files: File[],
   turnstileToken = '',
   signal?: AbortSignal,
@@ -41,43 +45,49 @@ export async function submitSubmission(
   const form = new FormData();
   form.append('data', JSON.stringify(data));
   form.append('turnstileToken', turnstileToken);
-  form.append('website', data.website ?? '');
-  if (data.src) form.append('src', data.src);
+  form.append('website', String(data.website ?? ''));
+  if (data.src) form.append('src', String(data.src));
   files.forEach((file) => form.append('images', file, file.name));
 
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 15000);
-  const abort = () => controller.abort();
-  signal?.addEventListener('abort', abort, { once: true });
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), ATTEMPT_TIMEOUT_MS);
+    const abort = () => controller.abort();
+    signal?.addEventListener('abort', abort, { once: true });
 
-  try {
-    const response = await fetch(`${apiOrigin()}/api/public/submissions`, {
-      method: 'POST',
-      body: form,
-      signal: controller.signal,
-    });
-    const payload = (await response.json().catch(() => ({}))) as {
-      error?: { code?: string; message?: string; details?: ApiDetail[] };
-    };
+    try {
+      const response = await fetch(`${apiOrigin()}/api/public/submissions`, {
+        method: 'POST',
+        body: form,
+        signal: controller.signal,
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: { code?: string; message?: string; details?: ApiDetail[] };
+      };
 
-    if (!response.ok) {
-      throw new SubmissionApiError(
-        response.status,
-        payload.error?.code ?? 'REQUEST_FAILED',
-        payload.error?.message ?? MESSAGES[response.status] ?? 'Something went wrong.',
-        payload.error?.details ?? [],
-      );
+      if (!response.ok) {
+        throw new SubmissionApiError(
+          response.status,
+          payload.error?.code ?? 'REQUEST_FAILED',
+          payload.error?.message ?? MESSAGES[response.status] ?? 'Something went wrong.',
+          payload.error?.details ?? [],
+        );
+      }
+
+      return payload as ApiSuccess;
+    } catch (error) {
+      if (error instanceof SubmissionApiError) throw error;
+      if (signal?.aborted || attempt === MAX_ATTEMPTS) {
+        const code = error instanceof DOMException && error.name === 'AbortError'
+          ? 'NETWORK_TIMEOUT'
+          : 'NETWORK_ERROR';
+        throw new SubmissionApiError(503, code, MESSAGES[503]);
+      }
+    } finally {
+      window.clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
     }
-
-    return payload as ApiSuccess;
-  } catch (error) {
-    if (error instanceof SubmissionApiError) throw error;
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      throw new SubmissionApiError(503, 'NETWORK_TIMEOUT', MESSAGES[503]);
-    }
-    throw new SubmissionApiError(503, 'NETWORK_ERROR', MESSAGES[503]);
-  } finally {
-    window.clearTimeout(timer);
-    signal?.removeEventListener('abort', abort);
   }
+
+  throw new SubmissionApiError(503, 'NETWORK_ERROR', MESSAGES[503]);
 }

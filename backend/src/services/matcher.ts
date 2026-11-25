@@ -18,6 +18,17 @@ const CATEGORY_BOOST = 0.07;
 
 const clamp = (value: number): number => Math.max(0, Math.min(1, value));
 
+const matchingTypes = (): string[] =>
+  getContract().enums.type.filter((type: string) =>
+    ['missing_product', 'product_suggestion'].includes(type),
+  );
+
+export const isMatchCronEnabled = (value = process.env.MATCH_CRON_ENABLED): boolean =>
+  value === undefined || ['1', 'true', 'yes', 'on'].includes((value ?? '').toLowerCase());
+
+export const matchCronSchedule = (value = process.env.MATCH_CRON_SCHEDULE): string =>
+  value || '*/5 * * * *';
+
 export const matchThreshold = (): number => {
   const configured = Number(process.env.MATCH_THRESHOLD);
   return Number.isFinite(configured) && configured >= 0 && configured <= 1 ? configured : 0.5;
@@ -62,10 +73,6 @@ export const selectSuggestions = (
 };
 
 export const fetchCandidates = async (): Promise<MatchCandidate[]> => {
-  const contract = getContract();
-  const types = contract.enums.type.filter((type: string) =>
-    ['missing_product', 'product_suggestion'].includes(type),
-  );
   const knex = strapi.db.connection;
 
   const rows = await knex('submissions as s')
@@ -84,7 +91,7 @@ export const fetchCandidates = async (): Promise<MatchCandidate[]> => {
       'gc.product_category_id as groupCategoryId',
     )
     .select(knex.raw('similarity(g.normalized_name, s.normalized_name) as textScore'))
-    .whereIn('s.type', types)
+    .whereIn('s.type', matchingTypes())
     .whereNull('s.match_processed_at')
     .whereNotNull('s.normalized_name')
     .whereRaw('similarity(g.normalized_name, s.normalized_name) >= ?', [matchThreshold()]);
@@ -100,6 +107,28 @@ export const fetchCandidates = async (): Promise<MatchCandidate[]> => {
   }));
 };
 
+export const fetchPendingSubmissionIds = async (): Promise<string[]> => {
+  const knex = strapi.db.connection;
+  const rows: any[] = await knex('submissions as s')
+    .select('s.document_id as submissionId')
+    .whereIn('s.type', matchingTypes())
+    .whereNull('s.match_processed_at')
+    .whereNotNull('s.normalized_name');
+
+  return rows.map((row) => String(row.submissionId));
+};
+
+export const markSubmissionsProcessed = async (
+  submissionIds: string[],
+): Promise<number> => {
+  if (submissionIds.length === 0) return 0;
+
+  return strapi.db.connection('submissions')
+    .whereIn('document_id', submissionIds)
+    .whereNull('match_processed_at')
+    .update({ match_processed_at: new Date().toISOString() });
+};
+
 const hasExistingSuggestion = async (
   submissionId: string,
   groupId: string,
@@ -108,7 +137,6 @@ const hasExistingSuggestion = async (
     filters: {
       submission: { documentId: submissionId },
       demandGroup: { documentId: groupId },
-      status: { $in: ['suggested', 'confirmed'] },
     },
     fields: ['documentId'],
     limit: 1,
@@ -138,11 +166,28 @@ export const createSuggestions = async (
   return created;
 };
 
+let matcherRunning = false;
+
 export const runMatcher = async (): Promise<ScoredCandidate[]> => {
-  const candidates = await fetchCandidates();
-  const created = await createSuggestions(candidates);
-  strapi.log.info(`match-suggestions created ${created.length}`);
-  return created;
+  if (matcherRunning) {
+    strapi.log.info('match-suggestions skipped: already running');
+    return [];
+  }
+
+  matcherRunning = true;
+  try {
+    const pendingIds = await fetchPendingSubmissionIds();
+    const candidates = await fetchCandidates();
+    const created = await createSuggestions(candidates);
+    const processedIds = [
+      ...new Set([...pendingIds, ...candidates.map((candidate) => candidate.submissionId)]),
+    ];
+    const processed = await markSubmissionsProcessed(processedIds);
+    strapi.log.info(`match-suggestions processed ${processed} created ${created.length}`);
+    return created;
+  } finally {
+    matcherRunning = false;
+  }
 };
 
 export const enqueueMatch = async (payload: {
@@ -158,11 +203,33 @@ export const enqueueMatch = async (payload: {
   }
 };
 
+export const registerMatchCron = (strapi: any): boolean => {
+  if (!isMatchCronEnabled()) return false;
+
+  strapi.cron.add({
+    'match-suggestions': {
+      task: async () => {
+        await runMatcher();
+      },
+      options: {
+        rule: matchCronSchedule(),
+        tz: process.env.TZ || 'Europe/London',
+      },
+    },
+  });
+  return true;
+};
+
 export default {
   createSuggestions,
   enqueueMatch,
   fetchCandidates,
+  fetchPendingSubmissionIds,
+  isMatchCronEnabled,
+  markSubmissionsProcessed,
+  matchCronSchedule,
   matchThreshold,
+  registerMatchCron,
   runMatcher,
   scoreMatch,
   selectSuggestions,

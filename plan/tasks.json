@@ -1365,12 +1365,13 @@
         {
           "id": "T218",
           "title": "Build and deploy to Pages with wrangler",
-          "done": "Live pages.dev URL serves the new build."
+          "done": "Live pages.dev URL serves the new build.",
+          "status": "done"
         },
         {
           "id": "T219",
           "title": "Test on a real phone over mobile data",
-          "done": "A full submission succeeds and shows a reference."
+          "done": "A full submission succeeds and shows a reference on the full-spec deployment."
         },
         {
           "id": "T220",
@@ -1387,12 +1388,14 @@
         {
           "id": "T222",
           "title": "Fix the round-one findings",
-          "done": "No open blocker from the phone tests."
+          "done": "No open blocker from the phone tests.",
+          "status": "done"
         },
         {
           "id": "T223",
           "title": "Commit and note the deploy command in the README",
-          "done": "Portal commit merged; deploy steps documented."
+          "done": "Portal commit merged; deploy steps documented.",
+          "status": "done"
         }
       ]
     },
@@ -1578,7 +1581,8 @@
         {
           "id": "T253",
           "title": "Commit the dashboard operations pages",
-          "done": "One commit, README updated with the admin URL."
+          "done": "One commit, README updated with the admin URL.",
+          "status": "done"
         }
       ]
     },
@@ -1632,117 +1636,140 @@
         {
           "id": "T261",
           "title": "Set matchProcessedAt and register the cron",
-          "done": "Job runs on schedule and does not re-process rows."
+          "done": "Job runs on schedule and does not re-process rows.",
+          "status": "done"
         },
         {
           "id": "T262",
           "title": "Match suggestion queue endpoint",
-          "done": "Returns pending suggestions with compared text."
+          "done": "Returns pending suggestions with compared text.",
+          "status": "done"
         },
         {
           "id": "T263",
           "title": "Confirm suggestion endpoint",
-          "done": "Submission joins the group and the suggestion is marked confirmed."
+          "done": "Submission joins the group and the suggestion is marked confirmed.",
+          "status": "done"
         },
         {
           "id": "T264",
           "title": "Reject suggestion endpoint",
-          "done": "Suggestion is marked rejected and never re-suggested automatically."
+          "done": "Suggestion is marked rejected and never re-suggested automatically.",
+          "status": "done"
         },
         {
           "id": "T265",
           "title": "Create-new-group from a suggestion",
-          "done": "New group created, submission attached, suggestion confirmed."
+          "done": "New group created, submission attached, suggestion confirmed.",
+          "status": "done"
         },
         {
           "id": "T266",
           "title": "Test the Milo fixture set",
-          "done": "Milo cereal, Milo drink and Milo powder behave as designed."
+          "done": "Milo cereal, Milo drink and Milo powder behave as designed.",
+          "status": "done"
         },
         {
           "id": "T267",
           "title": "Test that nothing is ever auto-merged",
-          "done": "No code path merges without a reviewer."
+          "done": "No code path merges without a reviewer.",
+          "status": "done"
         },
         {
           "id": "T268",
           "title": "Analytics overview endpoint",
-          "done": "Counts by type, status and priority plus 30-day trend."
+          "done": "Counts by type, status and priority plus 30-day trend.",
+          "status": "done"
         },
         {
           "id": "T269",
           "title": "Analytics products endpoint",
-          "done": "Ranked demand with weekly trend."
+          "done": "Ranked demand with weekly trend.",
+          "status": "done"
         },
         {
           "id": "T270",
           "title": "Analytics feedback endpoint",
-          "done": "Rating distribution and top feedback categories."
+          "done": "Rating distribution and top feedback categories.",
+          "status": "done"
         },
         {
           "id": "T271",
           "title": "Demand page: ranked list and trend",
-          "done": "Ordering matches the API."
+          "done": "Ordering matches the API.",
+          "status": "done"
         },
         {
           "id": "T272",
           "title": "Match review queue UI with side-by-side scores",
-          "done": "Confirm, reject and create-new all work from the UI."
+          "done": "Confirm, reject and create-new all work from the UI.",
+          "status": "done"
         },
         {
           "id": "T273",
           "title": "Merge and split controls",
-          "done": "Merging groups keeps counts consistent."
+          "done": "Merging groups keeps counts consistent.",
+          "status": "done"
         },
         {
           "id": "T274",
           "title": "Feedback analysis page with charts",
-          "done": "Charts render from the feedback endpoint."
+          "done": "Charts render from the feedback endpoint.",
+          "status": "done"
         },
         {
           "id": "T275",
           "title": "Overview page KPIs and 30-day trend",
-          "done": "Numbers reconcile with the submissions list."
+          "done": "Numbers reconcile with the submissions list.",
+          "status": "done"
         },
         {
           "id": "T276",
           "title": "CSV export endpoint",
-          "done": "Honours the date range and the manager role."
+          "done": "Honours the date range and the manager role.",
+          "status": "done"
         },
         {
           "id": "T277",
           "title": "CSV formula-injection sanitisation",
-          "done": "Cells starting with = + - @ tab or CR are prefixed."
+          "done": "Cells starting with = + - @ tab or CR are prefixed.",
+          "status": "done"
         },
         {
           "id": "T278",
           "title": "Export row limit and audit log entry",
-          "done": "Export is capped and recorded in AuditLog."
+          "done": "Export is capped and recorded in AuditLog.",
+          "status": "done"
         },
         {
           "id": "T279",
           "title": "Reports page with date range and download",
-          "done": "File opens cleanly in Excel."
+          "done": "File opens cleanly in Excel.",
+          "status": "done"
         },
         {
           "id": "T280",
           "title": "Test export injection neutralisation",
-          "done": "A crafted product name cannot execute in a spreadsheet."
+          "done": "A crafted product name cannot execute in a spreadsheet.",
+          "status": "done"
         },
         {
           "id": "T281",
           "title": "Category settings page, disable and reorder only",
-          "done": "No delete action exists in the UI."
+          "done": "No delete action exists in the UI.",
+          "status": "done"
         },
         {
           "id": "T282",
           "title": "Audit log viewer page",
-          "done": "Filter by actor, action and date."
+          "done": "Filter by actor, action and date.",
+          "status": "done"
         },
         {
           "id": "T283",
           "title": "Commit the insights milestone",
-          "done": "All insight tests green."
+          "done": "All insight tests green.",
+          "status": "done"
         }
       ]
     },
@@ -1754,87 +1781,104 @@
         {
           "id": "T284",
           "title": "backup.ps1 part 1: paths, timestamp and error handling",
-          "done": "Script creates the backups folder and fails loudly."
+          "done": "Script creates the backups folder and fails loudly.",
+          "status": "done"
         },
         {
           "id": "T285",
           "title": "backup.ps1 part 2: pg_dump via docker exec and docker cp",
-          "done": "Dump file is non-trivial in size and restorable."
+          "done": "Dump file is non-trivial in size and restorable.",
+          "status": "done"
         },
         {
           "id": "T286",
           "title": "backup.ps1 part 3: uploads tar via a read-only volume",
-          "done": "Archive lists the expected upload files."
+          "done": "Archive lists the expected upload files.",
+          "status": "done"
         },
         {
           "id": "T287",
           "title": "backup.ps1 part 4: encrypted offsite copy",
-          "done": "Remote listing shows the encrypted object, or the skip is documented."
+          "done": "Remote listing shows the encrypted object, or the skip is documented.",
+          "status": "done"
         },
         {
           "id": "T288",
           "title": "backup.ps1 part 5: prune older than 14 days with logging",
-          "done": "Run leaves exactly the expected files."
+          "done": "Run leaves exactly the expected files.",
+          "status": "done"
         },
         {
           "id": "T289",
           "title": "Schedule the nightly backup task",
-          "done": "Task Scheduler shows last run success."
+          "done": "Task Scheduler shows last run success.",
+          "status": "done"
         },
         {
           "id": "T290",
           "title": "restore.ps1 part 1: stop strapi and gateway only",
-          "done": "Database container stays up."
+          "done": "Database container stays up.",
+          "status": "done"
         },
         {
           "id": "T291",
           "title": "restore.ps1 part 2: pg_restore clean and if-exists",
-          "done": "Restored tables match the dump."
+          "done": "Restored tables match the dump.",
+          "status": "done"
         },
         {
           "id": "T292",
           "title": "restore.ps1 part 3: extract uploads back into the volume",
-          "done": "Image files are readable after restore."
+          "done": "Image files are readable after restore.",
+          "status": "done"
         },
         {
           "id": "T293",
           "title": "restore.ps1 part 4: start services and smoke test",
-          "done": "Sample submissions with images open in the dashboard."
+          "done": "Sample submissions with images open in the dashboard.",
+          "status": "done"
         },
         {
           "id": "T294",
           "title": "Run the full restore drill and time it",
-          "done": "Documented end-to-end time under target."
+          "done": "Documented end-to-end time under target.",
+          "status": "done"
         },
         {
           "id": "T295",
           "title": "Write the restore runbook in the README",
-          "done": "A second person could follow it unaided."
+          "done": "A second person could follow it unaided.",
+          "status": "done"
         },
         {
           "id": "T296",
           "title": "Retention job: expired images",
-          "done": "Images past the image retention window are removed with their files."
+          "done": "Images past the image retention window are removed with their files.",
+          "status": "done"
         },
         {
           "id": "T297",
           "title": "Retention job: old submissions",
-          "done": "Submissions past the submission window are anonymised or deleted."
+          "done": "Submissions past the submission window are anonymised or deleted.",
+          "status": "done"
         },
         {
           "id": "T298",
           "title": "Retention job: spam purge",
-          "done": "Spam older than the spam window is removed."
+          "done": "Spam older than the spam window is removed.",
+          "status": "done"
         },
         {
           "id": "T299",
           "title": "Retention job: audit log vacuum",
-          "done": "Audit rows beyond policy are pruned."
+          "done": "Audit rows beyond policy are pruned.",
+          "status": "done"
         },
         {
           "id": "T300",
           "title": "Add and test a dry-run flag for retention",
-          "done": "Dry run reports counts and deletes nothing."
+          "done": "Dry run reports counts and deletes nothing.",
+          "status": "done"
         },
         {
           "id": "T301",
@@ -2002,6 +2046,148 @@
           "id": "T332",
           "title": "Schedule the post-pilot migration decision",
           "done": "Calendar entry with the TDD section 5.2 options attached."
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "name": "Full-spec feedback forms",
+      "goal": "All four contract-driven forms, shared store location, and the supplied category list are live.",
+      "tasks": [
+        {
+          "id": "T333",
+          "title": "Add the four-form contract and validation",
+          "done": "contracts/submission-rules.json v1.1.0 validates all four types, conditions, shared fields, and limits.",
+          "status": "done"
+        },
+        {
+          "id": "T334",
+          "title": "Render the dynamic forms and persist drafts",
+          "done": "SubmissionPage renders all contract fields and draft storage uses version 2.",
+          "status": "done"
+        },
+        {
+          "id": "T335",
+          "title": "Seed the supplied category list and submission columns",
+          "done": "Migrations activate 23 categories and add formType, submittedAt, storeLocation, and fieldValues.",
+          "status": "done"
+        },
+        {
+          "id": "T336",
+          "title": "Show structured answers in the manager detail view",
+          "done": "SubmissionDrawer shows form metadata and every fieldValues entry.",
+          "status": "done"
+        },
+        {
+          "id": "T337",
+          "title": "Deploy and verify the full-spec portal",
+          "done": "de881c1a.yvos-feedback.pages.dev serves asset index-BgSSv2A7.js; Playwright submitted all four form types.",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "name": "OjajaMore launch refinements",
+      "goal": "Live validation works, no contact details are collected, option choices are compact, and the portal carries OjajaMore branding.",
+      "tasks": [
+        {
+          "id": "T338",
+          "title": "Stop sending forbidden feedbackCategory",
+          "done": "buildSubmissionPayload reads the contract rejection matrix before adding feedbackCategory.",
+          "status": "done"
+        },
+        {
+          "id": "T339",
+          "title": "Remove contact and follow-up questions",
+          "done": "The shared contract section now only asks for store location; stale drafts are filtered by current fields.",
+          "status": "done"
+        },
+        {
+          "id": "T340",
+          "title": "Tighten option spacing and apply OjajaMore branding",
+          "done": "Radio/checkbox labels sit close to controls; white and #4B0082 theme, logo, and OjajaMore copy are live.",
+          "status": "done"
+        },
+        {
+          "id": "T341",
+          "title": "Deploy and verify the OjajaMore build",
+          "done": "111da786.yvos-feedback.pages.dev serves asset index-CcMKRL9-.js; captured payloads pass backend validation.",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "name": "Manager polish and category coverage",
+      "goal": "Radio options readable, Other selectable, manager UI branded, and stored answers shown in plain language.",
+      "tasks": [
+        {
+          "id": "T342",
+          "title": "Restore radio option padding",
+          "done": "Specificity-safe .choice-list .choice padding gives radio options 12px left padding; browser check passes.",
+          "status": "done"
+        },
+        {
+          "id": "T343",
+          "title": "Add the Other category",
+          "done": "An idempotent migration adds active Other with slug other; public API now returns 24 categories.",
+          "status": "done"
+        },
+        {
+          "id": "T344",
+          "title": "Apply OjajaMore branding to the manager",
+          "done": "Admin login, sidebar, and Ant Design theme use the logo, white, and #4B0082.",
+          "status": "done"
+        },
+        {
+          "id": "T345",
+          "title": "Normalize manager answer display",
+          "done": "SubmissionDrawer maps contract labels/options and category UUIDs to readable labels and values.",
+          "status": "done"
+        },
+        {
+          "id": "T346",
+          "title": "Deploy and verify manager refinements",
+          "done": "800d54ca.yvos-feedback.pages.dev serves asset index-BKr0c1Dd.js; admin gateway serves the branded bundle.",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "name": "Mobile fit and rating clarity",
+      "goal": "Customer pages fit small phones, ratings are readable and cumulative, and obsolete visit fields are gone.",
+      "tasks": [
+        {
+          "id": "T347",
+          "title": "Fit all customer pages on small screens",
+          "done": "Safe-area padding, zero-min grid children, constrained embeds, and hidden star radios remove horizontal overflow from 320–768px viewports.",
+          "status": "done"
+        },
+        {
+          "id": "T348",
+          "title": "Fix star rating emphasis and fill behavior",
+          "done": "Choosing star 4 fills stars 1–4; idle stars use a light purple and stars/rating group titles are larger.",
+          "status": "done"
+        },
+        {
+          "id": "T349",
+          "title": "Remove duplicate labels and obsolete visit fields",
+          "done": "Nested rating legends are hidden, the visit heading is What happened, and checkout type and visit photos are removed from the contract and UI.",
+          "status": "done"
+        },
+        {
+          "id": "T350",
+          "title": "Verify the mobile and contract refinements",
+          "done": "Contract, typecheck, builds, backend tests, four-form Playwright flow, and Impeccable detector all pass.",
+          "status": "done"
+        },
+        {
+          "id": "T351",
+          "title": "Deploy and verify the mobile refinements",
+          "done": "91d8da86.yvos-feedback.pages.dev serves assets index-DAvWzqHN.js and index-CwOBnu-b.css; browser checks pass on the production alias.",
+          "status": "done"
         }
       ]
     }

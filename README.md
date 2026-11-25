@@ -17,7 +17,7 @@ No owned domain, no recurring spend.
 > fix this one.
 
 - Full design: [`Technical_Design_Document.md`](Technical_Design_Document.md)
-- Task plan: [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) (332 tasks, ≤10 min each)
+- Task plan: [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) (341 tasks, ≤10 min each)
 - Sprint board: open [`sprint-board.html`](sprint-board.html) in a browser
 - Decisions: [`plan/DECISIONS.md`](plan/DECISIONS.md)
 
@@ -28,12 +28,16 @@ No owned domain, no recurring spend.
 | What | Address | Reachable from |
 |---|---|---|
 | Public portal | `https://<project>.pages.dev` | Anyone on the internet |
-| Public API | `https://<tailnet-host>` (Tailscale Funnel, 443) | Anyone on the internet |
+| Public API (browser) | `https://<project>.pages.dev/api/*` | Anyone on the internet |
+| Public API upstream | `https://<tailnet-host>` (Tailscale Funnel, 443) | Pages Function proxy only |
 | Admin dashboard | `https://<tailnet-host>:8443` (Tailscale Serve) | Tailnet members only |
 | Strapi admin panel | `http://localhost:1337/admin` | This PC only — never tunnelled |
 | Gateway (local) | `http://127.0.0.1:8090` public, `http://127.0.0.1:8091` admin | This PC only (host 8080 is used by another stack; AD-12) |
 
-The public API exposes **exactly two routes**: `POST /api/public/submissions` and
+The browser calls the public API through a same-origin Cloudflare Pages Function at
+`/api/*`. The function proxies to Tailscale Funnel server-side; this avoids browser
+Private Network Access blocks when the Tailnet host resolves to a private address.
+The upstream exposes **exactly two routes**: `POST /api/public/submissions` and
 `GET /api/public/categories`. Everything else is 404 at the gateway.
 
 ---
@@ -44,6 +48,7 @@ The public API exposes **exactly two routes**: `POST /api/public/submissions` an
 contracts/        submission-rules.json  — enums + validation matrix (single source of truth)
 backend/          Strapi 5 API, custom controllers, image pipeline, cron jobs
 customer/         Vite + React public portal  → Cloudflare Pages
+customer/functions/ Pages Function proxy for same-origin /api/* calls
 admin/            Vite + React + Refine dashboard (built into the gateway image)
 gateway/          Nginx: route allow-lists, rate limits, security headers, admin SPA
 scripts/          new-env.ps1, backup.ps1, restore.ps1, smoke-test.ps1, gateway-matrix-test.ps1
@@ -74,8 +79,10 @@ docker compose ps                     # status
 docker compose logs -f strapi         # follow one service
 docker compose restart gateway        # restart one service
 .\scripts\backup.ps1                  # backup now
+.\scripts\backup.ps1 -ListUploads     # list files in the newest uploads archive
 .\scripts\smoke-test.ps1              # end-to-end health check
 .\scripts\gateway-matrix-test.ps1     # prove the route allow-lists
+.\scripts\restore.ps1 -Drill          # print the restore drill procedure, no changes
 ```
 
 Local development:
@@ -84,6 +91,27 @@ Local development:
 cd customer; npm run dev              # portal  (Vite prints the URL)
 cd admin;    npm run dev              # admin   (Vite prints the URL)
 ```
+
+Deploy the customer portal to Cloudflare Pages. `VITE_TURNSTILE_SITE_KEY` is
+build-time; the API upstream is a Pages secret read by `functions/api/[[path]].ts`:
+
+```powershell
+cd customer
+'https://mo-lenovo.tailc2c0a0.ts.net' | npx wrangler pages secret put API_UPSTREAM_ORIGIN --project-name yvos-feedback
+$env:VITE_API_ORIGIN = ''
+$env:VITE_TURNSTILE_SITE_KEY = '0x4AAAAAAGC9qmN6Y1gFIyZs'
+npm ci
+npm run build
+npx wrangler pages deploy dist --project-name yvos-feedback --branch main
+```
+
+Use `--commit-dirty true` when deploying an uncommitted working tree. The current
+build is deployed as `91d8da86.yvos-feedback.pages.dev` with assets
+`index-DAvWzqHN.js` and `index-CwOBnu-b.css`. Rebuild the gateway after admin changes:
+`docker compose up -d --build gateway`.
+
+Leave `VITE_API_ORIGIN` empty in production so browser calls stay same-origin. Local
+`npm run dev` defaults to `http://127.0.0.1:8090`.
 
 Validate the shared contract after editing `contracts/submission-rules.json`:
 
@@ -110,6 +138,53 @@ Neither is ever part of a normal deploy. Use `docker compose stop`, or `up -d` t
 
 ---
 
+## Backup and restore runbook
+
+Run from the repository root in PowerShell. `$ErrorActionPreference = 'Stop'` is set by every
+script; a failed command stops the run and is logged.
+
+**Backup.** Run `.\scripts\backup.ps1` (also do this before every deployment). It creates
+`backups\db-<local-stamp>.dump`, `backups\uploads-<local-stamp>.tar.gz` and appends UTC/local
+timestamps, dump size, archive entry count and prune decisions to `backups\backup.log`. The
+dump is taken with `pg_dump -Fc` inside `yvos-postgres`; its table list is verified before the
+uploads volume is archived read-only. Local copies older than 14 days are pruned; the log and
+the current run's files are kept. Use `.\scripts\backup.ps1 -ListUploads` to list the files in
+the newest uploads archive.
+
+**Offsite skip.** The script copies this run's two files to the encrypted rclone remote
+`r2crypt:yvos-backups` only when the `rclone` executable and the `r2crypt:` remote are both
+available. Otherwise it logs `SKIP offsite` with the setup instruction and still succeeds. To
+fix the gap, configure a crypt remote named `r2crypt` over the private R2 bucket
+`yvos-backups`, then rerun the backup and confirm the remote listing in `backup.log`.
+
+**Schedule.** In an elevated PowerShell run `.\scripts\install-backup-task.ps1` to register
+`YourVoiceOurShelves-Backup`, a nightly 02:00 task that only runs `scripts/backup.ps1`. When
+not elevated it prints the exact command to rerun and registers nothing.
+
+**Restore.** Pick a matching dump/archive pair from the same stamp. The restore command is
+destructive to live database state, so it requires an explicit flag:
+`.\scripts\restore.ps1 -Dump backups\db-<stamp>.dump -Uploads backups\uploads-<stamp>.tar.gz -ConfirmRestore`.
+Without `-ConfirmRestore`, or with `-Drill`, it prints the procedure and makes no changes.
+With the flag it verifies `yvos-postgres` is running, stops only `strapi` and `gateway`,
+restores the dump with `pg_restore --clean --if-exists`, overlays the uploads archive into
+`yvos_private_uploads`, restarts `strapi` and `gateway`, then runs `.\scripts\smoke-test.ps1`.
+The smoke test uses only safe public routes (`/healthz`, `/api/public/categories`, a
+submissions preflight, local Strapi `/_health`) and the manager gateway route with a
+non-secret identity header; an unauthenticated `401`/`403` there is a pass. Run
+`.\scripts\smoke-test.ps1` separately after any deployment.
+
+**Drill.** `.\scripts\restore.ps1 -Drill` prints the step-by-step drill and the suggested log
+path `backups\restore-drill-<stamp>.md`; it never runs a restore. Record start/end time, each
+step's result and anything missing in that log. The full live restore drill has **not** been
+run and is pending user approval; do not point a drill at live data without that approval.
+
+**Forbidden during backup, restore or drill:** `docker compose down -v`, Docker Desktop
+Troubleshoot → Reset / Clean / Purge data, and removing `yvos_postgres_data` or
+`yvos_private_uploads`. Other projects share this Docker daemon; leave their containers and
+volumes alone.
+
+---
+
 ## Status
 
-Sprint **S0 — free-stack baseline**. See `IMPLEMENTATION_PLAN.md` §3 for what is next.
+Sprint **S16 — Mobile fit and rating clarity**. See `IMPLEMENTATION_PLAN.md` §3 for the plan.

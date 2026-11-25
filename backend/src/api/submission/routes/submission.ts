@@ -15,6 +15,30 @@ export default {
     },
     {
       method: 'GET',
+      path: '/manage/reports/export',
+      handler: 'submission.exportReport',
+      config: { auth: false },
+    },
+    {
+      method: 'GET',
+      path: '/manage/analytics/overview',
+      handler: 'submission.analyticsOverview',
+      config: { auth: false },
+    },
+    {
+      method: 'GET',
+      path: '/manage/analytics/products',
+      handler: 'submission.productsAnalytics',
+      config: { auth: false },
+    },
+    {
+      method: 'GET',
+      path: '/manage/analytics/feedback',
+      handler: 'submission.feedbackAnalytics',
+      config: { auth: false },
+    },
+    {
+      method: 'GET',
       path: '/manage/submissions',
       handler: 'submission.manageList',
       config: { auth: false },

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 type TurnstileApi = {
   render: (element: HTMLElement, options: Record<string, unknown>) => string;
   reset: (widgetId?: string) => void;
+  getResponse?: (widgetId?: string) => string;
 };
 
 declare global {
@@ -75,6 +76,8 @@ export default function Turnstile({ token, onToken, onExpired, onError, challeng
 
     let disposed = false;
     let widgetId: string | undefined;
+    let pollTimer: number | undefined;
+    let lastResponse = '';
     setFailed(false);
 
     window.yvosTurnstileToken = (next) => tokenRef.current(next);
@@ -93,10 +96,22 @@ export default function Turnstile({ token, onToken, onExpired, onError, challeng
         'expired-callback': 'yvosTurnstileExpired',
         'error-callback': 'yvosTurnstileError',
       });
+
+      if (api.getResponse) {
+        pollTimer = window.setInterval(() => {
+          if (disposed) return;
+          const response = api.getResponse?.(widgetId);
+          if (response && response !== lastResponse) {
+            lastResponse = response;
+            tokenRef.current(response);
+          }
+        }, 300);
+      }
     });
 
     return () => {
       disposed = true;
+      if (pollTimer) window.clearInterval(pollTimer);
       if (widgetId) window.turnstile?.reset(widgetId);
       if (container.current) container.current.replaceChildren();
     };

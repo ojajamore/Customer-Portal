@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useOne } from '@refinedev/core';
+import contract from '@contract/submission-rules.json';
 import {
   Button,
   Descriptions,
@@ -19,12 +20,22 @@ import {
 } from 'antd';
 import ImageViewer, { type SubmissionImage } from './ImageViewer';
 import { apiRequest, HttpError } from '../lib/http';
-import { labelFor, toOptions, useManageOptions } from '../lib/options';
+import {
+  labelFor,
+  toOptions,
+  useCategories,
+  useManageOptions,
+  type Category,
+} from '../lib/options';
 
 type Detail = {
   id: string;
   reference?: string;
   type?: string;
+  formType?: string | null;
+  submittedAt?: string | null;
+  storeLocation?: string | null;
+  fieldValues?: Record<string, unknown> | null;
   status?: string;
   priority?: string;
   productName?: string | null;
@@ -46,6 +57,86 @@ type Detail = {
 const failedMessage = (error: unknown): string =>
   error instanceof HttpError || error instanceof Error ? error.message : 'Request failed';
 
+type ContractField = {
+  name: string;
+  label: string;
+  options?: { value: string; label: string }[];
+};
+
+const forms = contract.forms as unknown as {
+  shared: Record<string, { fields: ContractField[] }>;
+  types: Record<
+    string,
+    { sections: { fields?: ContractField[]; shared?: string }[] }
+  >;
+};
+
+const answerFields = new Map<string, ContractField>();
+const addFields = (fields: ContractField[] = []): void => {
+  for (const field of fields) {
+    if (!answerFields.has(field.name)) answerFields.set(field.name, field);
+  }
+};
+for (const section of Object.values(forms.shared)) addFields(section.fields);
+for (const definition of Object.values(forms.types)) {
+  for (const section of definition.sections) {
+    addFields(section.fields);
+    if (section.shared) addFields(forms.shared[section.shared]?.fields);
+  }
+}
+
+const humanize = (value: string): string =>
+  value
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+
+const isCategoryId = (value: string): boolean =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+
+const displayScalar = (
+  name: string,
+  value: unknown,
+  categories: Category[],
+  categoryName?: string | null,
+): string => {
+  if (value === null || value === undefined || value === '') return '—';
+  const text = String(value);
+  if (isCategoryId(text)) {
+    return categoryName || categories.find((category) => category.id === text)?.name || text;
+  }
+  const option = answerFields.get(name)?.options?.find((item) => item.value === text);
+  if (option) return option.label;
+  if (text === 'true') return 'Yes';
+  if (text === 'false') return 'No';
+  if (/^[a-z0-9]+([_-][a-z0-9]+)+$/.test(text) || /[a-z][A-Z]/.test(text)) {
+    return humanize(text);
+  }
+  return text;
+};
+
+const formatAnswerValue = (
+  name: string,
+  value: unknown,
+  categories: Category[],
+  categoryName?: string | null,
+): string => {
+  if (value === null || value === undefined || value === '') return '—';
+  if (Array.isArray(value)) {
+    return value.map((item) => displayScalar(name, item, categories, categoryName)).join(', ');
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>)
+      .map(
+        ([key, item]) =>
+          `${humanize(key)}: ${displayScalar(name, item, categories, categoryName)}`,
+      )
+      .join(', ');
+  }
+  return displayScalar(name, value, categories, categoryName);
+};
+
 export default function SubmissionDrawer({
   id,
   onClose,
@@ -54,6 +145,7 @@ export default function SubmissionDrawer({
   onClose: () => void;
 }) {
   const options = useManageOptions();
+  const categories = useCategories();
   const { data, isLoading, refetch } = useOne<Detail>({
     resource: 'submissions',
     id: id ?? '',
@@ -152,6 +244,13 @@ export default function SubmissionDrawer({
             <Descriptions.Item label="Type">
               {labelFor(toOptions(options.type), detail.type)}
             </Descriptions.Item>
+            <Descriptions.Item label="Form">{detail.formType ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Store location">
+              {detail.storeLocation ?? '—'}
+            </Descriptions.Item>
+            <Descriptions.Item label="Submitted">
+              {detail.submittedAt ? new Date(detail.submittedAt).toLocaleString() : '—'}
+            </Descriptions.Item>
             <Descriptions.Item label="Status">
               <Tag>{labelFor(toOptions(options.status), detail.status)}</Tag>
             </Descriptions.Item>
@@ -175,6 +274,22 @@ export default function SubmissionDrawer({
               {detail.createdAt ? new Date(detail.createdAt).toLocaleString() : '—'}
             </Descriptions.Item>
           </Descriptions>
+
+          <Typography.Title level={5}>All answers</Typography.Title>
+          {detail.fieldValues && Object.keys(detail.fieldValues).length > 0 ? (
+            <Descriptions bordered column={1} size="small" className="detail-fields">
+              {Object.entries(detail.fieldValues).map(([name, value]) => (
+                <Descriptions.Item
+                  key={name}
+                  label={answerFields.get(name)?.label ?? humanize(name)}
+                >
+                  {formatAnswerValue(name, value, categories, detail.categoryName)}
+                </Descriptions.Item>
+              ))}
+            </Descriptions>
+          ) : (
+            <Empty description="No structured answers" />
+          )}
 
           <Typography.Title level={5}>Images</Typography.Title>
           <ImageViewer images={images} />

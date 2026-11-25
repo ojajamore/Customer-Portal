@@ -26,7 +26,8 @@ const sprintSections = sprints
       .join("\n");
     return `### ${s.id} — ${s.name}
 
-**Goal:** ${s.goal}  
+**Goal:** ${s.goal}
+
 **Budget:** ${s.tasks.length} tasks × ${meta.minutesPerTask} min ≈ ${hours} h
 
 | ID | Task (≤ ${meta.minutesPerTask} min) | Done when |

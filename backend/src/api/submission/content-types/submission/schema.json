@@ -28,6 +28,20 @@
         "unique": true
       }
     },
+    "formType": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "submittedAt": {
+      "type": "datetime"
+    },
+    "storeLocation": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "fieldValues": {
+      "type": "json"
+    },
     "type": {
       "type": "enumeration",
       "enum": [

@@ -11,7 +11,9 @@ export default function LoginPage() {
 
   return (
     <main className="login-page">
-      <Card title="Manager sign in" className="login-card">
+      <div className="login-shell">
+        <img className="brand-logo" src="/ojaja-logo.png" alt="OjajaMore" />
+        <Card title="OjajaMore manager sign in" className="login-card">
         <Typography.Paragraph type="secondary">
           Sign in with your Strapi manager account. Tailscale must be connected.
         </Typography.Paragraph>
@@ -58,7 +60,8 @@ export default function LoginPage() {
             Sign in
           </Button>
         </Form>
-      </Card>
+        </Card>
+      </div>
     </main>
   );
 }

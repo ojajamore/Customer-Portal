@@ -25,5 +25,17 @@ export default {
       handler: 'product-demand-group.manageMerge',
       config: { auth: false },
     },
+    {
+      method: 'GET',
+      path: '/manage/demand-groups/:id/submissions',
+      handler: 'product-demand-group.manageSubmissions',
+      config: { auth: false },
+    },
+    {
+      method: 'POST',
+      path: '/manage/demand-groups/:id/split',
+      handler: 'product-demand-group.manageSplit',
+      config: { auth: false },
+    },
   ],
 };

@@ -100,22 +100,23 @@ const FEEDBACK = [
 const FIELD_UNIVERSE = [
   "productName", "brand", "category", "description", "purchaseFrequency",
   "rating", "feedbackCategory", "comments", "images",
+  "formType", "submittedAt", "storeLocation", "fieldValues",
 ];
 const MATRIX = {
   missing_product: {
-    required: ["productName", "category"],
+    required: ["productName", "category", "formType", "submittedAt", "storeLocation", "fieldValues"],
     optional: ["brand", "description", "purchaseFrequency", "comments", "images"],
   },
   product_suggestion: {
-    required: ["productName", "category", "description"],
+    required: ["productName", "category", "description", "formType", "submittedAt", "storeLocation", "fieldValues"],
     optional: ["brand", "purchaseFrequency", "comments", "images"],
   },
   product_feedback: {
-    required: ["productName", "category", "rating", "feedbackCategory"],
+    required: ["productName", "rating", "feedbackCategory", "formType", "submittedAt", "storeLocation", "fieldValues"],
     optional: ["brand", "purchaseFrequency", "comments", "images"],
   },
   shopping_experience: {
-    required: ["rating", "feedbackCategory", "comments"],
+    required: ["rating", "feedbackCategory", "comments", "formType", "submittedAt", "storeLocation", "fieldValues"],
     optional: ["category", "images"],
   },
 };
@@ -148,7 +149,7 @@ try {
 
 validate(contract, schema, schema, "$");
 
-const { enums, limits, validation, statusTransitions, reopens, priorityRules, sourceTags, defaults, fields, reference } = contract;
+const { enums, limits, validation, forms, statusTransitions, reopens, priorityRules, sourceTags, defaults, fields, reference } = contract;
 
 if (!same(enums?.type ?? [], TYPE)) fail("$.enums.type", "does not match TDD 11.2");
 if (!same(enums?.status ?? [], STATUS)) fail("$.enums.status", "does not match TDD 11.2");
@@ -156,7 +157,7 @@ if (!same(enums?.priority ?? [], PRIORITY)) fail("$.enums.priority", "does not m
 if (!same(enums?.purchaseFrequency ?? [], FREQUENCY)) fail("$.enums.purchaseFrequency", "does not match TDD 11.2");
 if (!same(enums?.feedbackCategory ?? [], FEEDBACK)) fail("$.enums.feedbackCategory", "does not match TDD 11.2");
 
-const expectedLimits = { productName: 120, comments: 2000, description: 1000, brand: 80 };
+const expectedLimits = { productName: 120, comments: 2000, description: 1000, brand: 80, shortText: 100, longText: 1000 };
 for (const [key, value] of Object.entries(expectedLimits)) {
   if (limits?.[key] !== value) fail(`$.limits.${key}`, `expected ${value}, got ${limits?.[key]}`);
 }
@@ -189,6 +190,29 @@ for (const type of TYPE) {
   if (!same(lists.optional, expected.optional)) fail(`$.validation.${type}.optional`, `expected ${expected.optional.join(", ")}`);
 }
 
+if (!forms?.shared?.store) fail("$.forms.shared", "store section is required");
+if (!same(Object.keys(forms?.types ?? {}), TYPE)) fail("$.forms.types", "must have exactly one form per type");
+for (const [type, definition] of Object.entries(forms?.types ?? {})) {
+  if (!definition.title || !definition.subtitle) fail(`$.forms.types.${type}`, "title and subtitle are required");
+  if (!Array.isArray(definition.sections) || definition.sections.length === 0) {
+    fail(`$.forms.types.${type}.sections`, "at least one section is required");
+    continue;
+  }
+  const names = new Set();
+  for (const [index, section] of definition.sections.entries()) {
+    if (!section.id) fail(`$.forms.types.${type}.sections[${index}]`, "id is required");
+    if (section.shared) {
+      if (!forms.shared[section.shared]) fail(`$.forms.types.${type}.sections[${index}]`, `unknown shared section "${section.shared}"`);
+      continue;
+    }
+    for (const [fieldIndex, field] of (section.fields ?? []).entries()) {
+      const where = `$.forms.types.${type}.sections[${index}].fields[${fieldIndex}]`;
+      if (!field.name || !field.kind || !field.label) fail(where, "name, kind and label are required");
+      if (names.has(field.name)) fail(where, `duplicate field "${field.name}"`);
+      names.add(field.name);
+    }
+  }
+}
 if (!same(Object.keys(statusTransitions ?? {}), STATUS)) fail("$.statusTransitions", "must have one entry per status");
 for (const [from, targets] of Object.entries(statusTransitions ?? {})) {
   if (!STATUS.includes(from)) fail(`$.statusTransitions.${from}`, "unknown status");

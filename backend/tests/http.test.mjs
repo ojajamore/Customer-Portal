@@ -23,6 +23,14 @@ const submission = () => ({
   type: 'missing_product',
   productName: 'Concurrency Product',
   category,
+  formType: 'missing_product',
+  submittedAt: new Date().toISOString(),
+  storeLocation: 'Test store',
+  fieldValues: {
+    storeLocation: 'Test store',
+    productName: 'Concurrency Product',
+    category,
+  },
 });
 
 test('idempotent retry and 20 concurrent reference uniqueness', { skip: !base || !stubbed }, async () => {
@@ -56,6 +64,49 @@ test('anonymous content access and manager access are denied', { skip: !base }, 
 
   const response = await fetch(`${base}/api/manage/submissions`);
   assert.equal(response.status, 403);
+
+  const analytics = await fetch(`${base}/api/manage/analytics/overview`);
+  assert.equal(analytics.status, 403);
+
+  const products = await fetch(`${base}/api/manage/analytics/products`);
+  assert.equal(products.status, 403);
+
+  const feedback = await fetch(`${base}/api/manage/analytics/feedback`);
+  assert.equal(feedback.status, 403);
+
+  const report = await fetch(`${base}/api/manage/reports/export`);
+  assert.equal(report.status, 403);
+
+  const categorySettings = await fetch(`${base}/api/manage/category-settings`);
+  assert.equal(categorySettings.status, 403);
+
+  const categoryUpdate = await fetch(`${base}/api/manage/category-settings/test`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ active: false }),
+  });
+  assert.equal(categoryUpdate.status, 403);
+
+  const auditLog = await fetch(`${base}/api/manage/audit-log`);
+  assert.equal(auditLog.status, 403);
+
+  const queue = await fetch(`${base}/api/manage/match-suggestions`);
+  assert.equal(queue.status, 403);
+
+  const confirm = await fetch(`${base}/api/manage/match-suggestions/test/confirm`, {
+    method: 'POST',
+  });
+  assert.equal(confirm.status, 403);
+
+  const reject = await fetch(`${base}/api/manage/match-suggestions/test/reject`, {
+    method: 'POST',
+  });
+  assert.equal(reject.status, 403);
+
+  const createGroup = await fetch(`${base}/api/manage/match-suggestions/test/create-group`, {
+    method: 'POST',
+  });
+  assert.equal(createGroup.status, 403);
 
   const stream = await fetch(`${base}/api/manage/images/test/file`);
   assert.equal(stream.status, 403);

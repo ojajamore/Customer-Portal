@@ -3,6 +3,7 @@ WORKDIR /app
 COPY admin/package.json admin/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY admin/ ./
+COPY contracts/ /contracts/
 RUN npm run build \
     && rm -rf /out \
     && cp -r dist /out

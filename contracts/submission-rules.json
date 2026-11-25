@@ -1,6 +1,6 @@
 {
   "$comment": "Shared contract for the customer portal, the admin panel, the gateway and Strapi. Source of truth: Technical_Design_Document.md sections 11.2-11.6 and 13. Nothing may hard-code these values; read them from this file.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "enums": {
     "type": ["missing_product", "product_suggestion", "product_feedback", "shopping_experience"],
     "status": ["new", "under_review", "planned", "resolved", "declined"],
@@ -23,6 +23,8 @@
   "limits": {
     "productName": 120,
     "brand": 80,
+    "shortText": 100,
+    "longText": 1000,
     "description": 1000,
     "comments": 2000,
     "notesBody": 2000,
@@ -39,30 +41,116 @@
     "request": { "maxBytes": 12582912 }
   },
   "fields": {
-    "shared": ["clientRequestId", "type", "website"],
+    "shared": ["clientRequestId", "type", "website", "formType", "submittedAt", "storeLocation", "fieldValues"],
     "clientRequestIdPattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
     "serverOnly": ["reference", "status", "priority", "branch", "demandGroup", "isSpam", "source", "normalizedName", "matchProcessedAt"]
   },
   "validation": {
     "missing_product": {
-      "required": ["productName", "category"],
+      "required": ["productName", "category", "formType", "submittedAt", "storeLocation", "fieldValues"],
       "optional": ["brand", "description", "purchaseFrequency", "comments", "images"],
       "rejected": ["rating", "feedbackCategory"]
     },
     "product_suggestion": {
-      "required": ["productName", "category", "description"],
+      "required": ["productName", "category", "description", "formType", "submittedAt", "storeLocation", "fieldValues"],
       "optional": ["brand", "purchaseFrequency", "comments", "images"],
       "rejected": ["rating", "feedbackCategory"]
     },
     "product_feedback": {
-      "required": ["productName", "category", "rating", "feedbackCategory"],
+      "required": ["productName", "rating", "feedbackCategory", "formType", "submittedAt", "storeLocation", "fieldValues"],
       "optional": ["brand", "purchaseFrequency", "comments", "images"],
-      "rejected": ["description"]
+      "rejected": ["description", "category"]
     },
     "shopping_experience": {
-      "required": ["rating", "feedbackCategory", "comments"],
+      "required": ["rating", "feedbackCategory", "comments", "formType", "submittedAt", "storeLocation", "fieldValues"],
       "optional": ["category", "images"],
       "rejected": ["productName", "brand", "description", "purchaseFrequency"]
+    }
+  },
+  "forms": {
+    "shared": {
+      "store": {
+        "title": "Store details",
+        "fields": [
+          { "name": "storeLocation", "kind": "shortText", "label": "Which OjajaMore store is this about?", "placeholder": "e.g. Ikeja", "required": true, "maxLength": 100, "legacy": "storeLocation" }
+        ]
+      }
+    },
+    "types": {
+      "missing_product": {
+        "title": "Something Is Missing",
+        "subtitle": "Tell us about a product you couldn't find on the shelf.",
+        "sections": [
+          { "id": "product", "fields": [
+            { "name": "productName", "kind": "shortText", "label": "Product name", "placeholder": "e.g. Oat milk, unsweetened", "required": true, "maxLength": 100, "legacy": "productName" },
+            { "name": "brand", "kind": "shortText", "label": "Brand", "placeholder": "Brand or maker, if you know it", "maxLength": 100, "legacy": "brand" },
+            { "name": "category", "kind": "category", "label": "Category", "required": true, "legacy": "category" },
+            { "name": "askedHelp", "kind": "radio", "label": "Did you ask a team member for help?", "options": [{ "value": "yes_helped", "label": "Yes, they helped me find it" }, { "value": "yes_unavailable", "label": "Yes, but it was unavailable" }, { "value": "no", "label": "No, I didn't ask" }] },
+            { "name": "buyFrequency", "kind": "radio", "label": "How often do you buy this?", "options": [{ "value": "weekly", "label": "Weekly" }, { "value": "monthly", "label": "Monthly" }, { "value": "occasionally", "label": "Occasionally" }, { "value": "first_time", "label": "First time" }], "legacy": "purchaseFrequency" },
+            { "name": "insteadAction", "kind": "radio", "label": "What did you do instead?", "options": [{ "value": "substitute", "label": "Bought a substitute" }, { "value": "elsewhere", "label": "Shopped elsewhere" }, { "value": "without", "label": "Went without" }, { "value": "later", "label": "Will come back later" }] },
+            { "name": "anythingElse", "kind": "longText", "label": "Anything else we should know?", "placeholder": "Size, flavor, where you usually saw it on the shelf...", "maxLength": 1000, "legacy": "comments" },
+            { "name": "photos", "kind": "photo", "label": "Add a photo of the product or shelf", "legacy": "images" }
+          ] },
+          { "id": "store", "shared": "store" }
+        ]
+      },
+      "product_suggestion": {
+        "title": "Suggest a Product",
+        "subtitle": "Ask us to stock something new.",
+        "sections": [
+          { "id": "product", "fields": [
+            { "name": "productName", "kind": "shortText", "label": "Product name", "required": true, "maxLength": 100, "legacy": "productName" },
+            { "name": "brand", "kind": "shortText", "label": "Brand", "maxLength": 100, "legacy": "brand" },
+            { "name": "category", "kind": "category", "label": "Category", "required": true, "legacy": "category" },
+            { "name": "whyStock", "kind": "longText", "label": "Why should we stock it?", "placeholder": "What makes it special or useful?", "required": true, "maxLength": 1000, "legacy": "description" },
+            { "name": "currentStore", "kind": "shortText", "label": "Where do you buy it now?", "placeholder": "Another store or website", "maxLength": 100 },
+            { "name": "expectedPrice", "kind": "currency", "label": "Price you'd expect to pay", "maxLength": 20 },
+            { "name": "buyFrequency", "kind": "radio", "label": "How often would you buy it?", "options": [{ "value": "weekly", "label": "Weekly" }, { "value": "monthly", "label": "Monthly" }, { "value": "occasionally", "label": "Occasionally" }], "legacy": "purchaseFrequency" },
+            { "name": "productLink", "kind": "url", "label": "Product link", "maxLength": 300 },
+            { "name": "photos", "kind": "photo", "label": "Add a photo of the product", "legacy": "images" }
+          ] },
+          { "id": "store", "shared": "store" }
+        ]
+      },
+      "product_feedback": {
+        "title": "Rate a Product",
+        "subtitle": "Share what worked and what didn't.",
+        "sections": [
+          { "id": "product", "fields": [
+            { "name": "productName", "kind": "shortText", "label": "Product name", "required": true, "maxLength": 100, "legacy": "productName" },
+            { "name": "brand", "kind": "shortText", "label": "Brand", "maxLength": 100, "legacy": "brand" },
+            { "name": "overallRating", "kind": "rating", "label": "Overall rating", "required": true, "legacy": "rating", "scaleLabels": { "1": "Poor", "5": "Excellent" } },
+            { "name": "buyAgain", "kind": "radio", "label": "Would you buy it again?", "required": true, "options": [{ "value": "yes", "label": "Yes" }, { "value": "maybe", "label": "Maybe" }, { "value": "no", "label": "No" }] },
+            { "name": "workedWell", "kind": "longText", "label": "What worked well?", "placeholder": "Taste, quality, value, packaging...", "maxLength": 1000 },
+            { "name": "didntWork", "kind": "longText", "label": "What didn't work?", "placeholder": "Anything that disappointed you", "maxLength": 1000 },
+            { "name": "detailRatings", "kind": "ratingGroup", "label": "Rate the details", "items": [{ "name": "quality", "label": "Quality" }, { "name": "value", "label": "Value for money" }, { "name": "taste", "label": "Taste/Performance" }, { "name": "packaging", "label": "Packaging" }] },
+            { "name": "whatWentWrong", "kind": "checkbox", "label": "What went wrong?", "visibleWhen": { "field": "overallRating", "lte": 2 }, "options": [{ "value": "poor_quality", "label": "Poor quality" }, { "value": "damaged", "label": "Damaged" }, { "value": "expired", "label": "Expired or short date" }, { "value": "taste", "label": "Taste" }, { "value": "price", "label": "Price" }, { "value": "packaging", "label": "Packaging" }, { "value": "other", "label": "Other" }] },
+            { "name": "purchaseDate", "kind": "date", "label": "Approximate purchase date", "noFuture": true },
+            { "name": "photos", "kind": "photo", "label": "Add a photo of the product", "legacy": "images" }
+          ] },
+          { "id": "store", "shared": "store" }
+        ]
+      },
+      "shopping_experience": {
+        "title": "Your Visit",
+        "subtitle": "Tell us about the store, checkout, or staff.",
+        "sections": [
+          { "id": "visit", "title": "What happened", "fields": [
+            { "name": "feedbackTopics", "kind": "checkbox", "label": "What is your feedback about?", "required": true, "options": [{ "value": "store", "label": "The store" }, { "value": "checkout", "label": "Checkout" }, { "value": "staff", "label": "Staff" }] },
+            { "name": "overallRating", "kind": "rating", "label": "Overall experience", "required": true, "legacy": "rating" },
+            { "name": "feedbackType", "kind": "radio", "label": "Type of feedback", "required": true, "options": [{ "value": "compliment", "label": "Compliment" }, { "value": "suggestion", "label": "Suggestion" }, { "value": "complaint", "label": "Complaint" }] },
+            { "name": "visitDate", "kind": "date", "label": "Visit date", "noFuture": true },
+            { "name": "timeOfDay", "kind": "select", "label": "Time of day", "options": [{ "value": "morning", "label": "Morning" }, { "value": "afternoon", "label": "Afternoon" }, { "value": "evening", "label": "Evening" }] },
+            { "name": "tellUsMore", "kind": "longText", "label": "Tell us more", "placeholder": "What happened or what could we improve?", "required": true, "maxLength": 1000, "legacy": "comments" },
+            { "name": "storeRatings", "kind": "ratingGroup", "label": "Rate the store", "visibleWhen": { "field": "feedbackTopics", "includes": "store" }, "items": [{ "name": "cleanliness", "label": "Cleanliness" }, { "name": "layout", "label": "Layout & finding items" }, { "name": "stock", "label": "Stock levels" }, { "name": "atmosphere", "label": "Atmosphere" }] },
+            { "name": "waitTime", "kind": "radio", "label": "Wait time", "visibleWhen": { "field": "feedbackTopics", "includes": "checkout" }, "options": [{ "value": "under_2", "label": "Under 2 min" }, { "value": "2_5", "label": "2–5 min" }, { "value": "5_10", "label": "5–10 min" }, { "value": "over_10", "label": "Over 10 min" }] },
+            { "name": "checkoutRating", "kind": "rating", "label": "Rate checkout", "visibleWhen": { "field": "feedbackTopics", "includes": "checkout" } },
+            { "name": "staffRatings", "kind": "ratingGroup", "label": "Rate the staff", "visibleWhen": { "field": "feedbackTopics", "includes": "staff" }, "items": [{ "name": "friendliness", "label": "Friendliness" }, { "name": "helpfulness", "label": "Helpfulness" }, { "name": "knowledge", "label": "Knowledge" }] },
+            { "name": "teamMember", "kind": "shortText", "label": "Team member name or description", "placeholder": "Name, badge, or what they looked like", "visibleWhen": { "field": "feedbackTopics", "includes": "staff" }, "maxLength": 100 }
+          ] },
+          { "id": "store", "shared": "store" }
+        ]
+      }
     }
   },
   "defaults": {

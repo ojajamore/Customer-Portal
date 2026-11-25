@@ -17,5 +17,5 @@
       "@contract/*": ["../contracts/*"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "functions", "vite.config.ts"]
 }

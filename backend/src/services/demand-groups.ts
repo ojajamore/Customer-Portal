@@ -12,6 +12,8 @@ type DemandGroupInput = {
   notes?: unknown;
 };
 
+type SplitGroupInput = DemandGroupInput & { submissionIds?: unknown };
+
 const text = (field: string, value: unknown, max: number, required = false): string | undefined => {
   if (value === undefined || value === null || value === '') {
     if (required) {
@@ -186,10 +188,90 @@ export const mergeDemandGroups = async (
   );
 };
 
+export const listDemandGroupSubmissions = async (
+  documentId: string,
+): Promise<{ data: Record<string, any>[]; meta: { total: number } }> => {
+  const group = await groupRow(documentId);
+  const rows: any[] = await strapi.db
+    .connection('submissions_demand_group_lnk as l')
+    .join('submissions as s', 's.id', '=', 'l.submission_id')
+    .select(
+      's.document_id as documentId',
+      's.reference as reference',
+      's.product_name as productName',
+      's.brand as brand',
+    )
+    .where('l.product_demand_group_id', group.id)
+    .where('s.is_spam', false)
+    .orderBy('s.created_at', 'desc');
+
+  return {
+    data: rows.map((row) => ({
+      documentId: row.documentId ?? row.document_id,
+      reference: row.reference ?? null,
+      productName: row.productName ?? row.product_name ?? null,
+      brand: row.brand ?? null,
+    })),
+    meta: { total: rows.length },
+  };
+};
+
+export const splitDemandGroup = async (
+  sourceId: string,
+  input: SplitGroupInput,
+  actor?: string,
+): Promise<Record<string, any>> => {
+  if (!Array.isArray(input.submissionIds) || input.submissionIds.length === 0) {
+    throw new ValidationError([
+      { field: 'submissionIds', rule: 'required', message: 'Select at least one submission' },
+    ]);
+  }
+  const submissionIds = [...new Set(input.submissionIds.map(String))];
+  const source = await groupRow(sourceId);
+  const data = buildDemandGroupData(input);
+  if (data.category !== undefined) data.category = await resolveCategory(data.category);
+
+  const knex = strapi.db.connection;
+  const links: any[] = await knex('submissions_demand_group_lnk as l')
+    .join('submissions as s', 's.id', '=', 'l.submission_id')
+    .where('l.product_demand_group_id', source.id)
+    .whereIn('s.document_id', submissionIds)
+    .select('l.id as id', 's.document_id as documentId');
+  if (links.length !== submissionIds.length) {
+    throw new ValidationError([
+      { field: 'submissionIds', rule: 'unknown', message: 'Some submissions are not in this group' },
+    ]);
+  }
+
+  let newDocumentId = '';
+  await strapi.db.transaction(async () => {
+    const created: any = await strapi.documents(UID).create({ data });
+    newDocumentId = created.documentId ?? created.document_id;
+    const createdRow = await groupRow(newDocumentId);
+    await knex('submissions_demand_group_lnk')
+      .whereIn('id', links.map((link) => link.id))
+      .update({ product_demand_group_id: createdRow.id });
+    await strapi.documents('api::audit-log.audit-log').create({
+      data: {
+        action: 'demandGroup.split',
+        entityType: UID,
+        entityId: newDocumentId,
+        summary: `Split ${links.length} submissions from ${source.canonical_name} into ${data.canonicalName} (${actor ?? 'manager'})`,
+      },
+    });
+  });
+
+  return listDemandGroups().then((result) =>
+    result.data.find((group) => group.id === newDocumentId) ?? fromRow({ documentId: newDocumentId, ...data }),
+  );
+};
+
 export default {
   buildDemandGroupData,
   createDemandGroup,
   listDemandGroups,
+  listDemandGroupSubmissions,
   mergeDemandGroups,
+  splitDemandGroup,
   updateDemandGroup,
 };

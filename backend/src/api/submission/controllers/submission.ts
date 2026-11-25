@@ -1,6 +1,12 @@
 import formidable from 'formidable';
+import {
+  getAnalyticsOverview,
+  getFeedbackAnalytics,
+  getProductsAnalytics,
+} from '../../../services/analytics';
 import { enqueueAlert } from '../../../services/alerts';
 import { getContract } from '../../../services/contract';
+import { recordAudit } from '../../../services/audit';
 import { ApiError, errorBody, toApiError } from '../../../services/errors';
 import { createSubmission } from '../../../services/intake';
 import {
@@ -12,6 +18,7 @@ import {
 } from '../../../services/manage-detail';
 import { listSubmissions } from '../../../services/manage-list';
 import { getManageOptions } from '../../../services/manage-options';
+import { exportSubmissionsCsv } from '../../../services/reports';
 import { enqueueMatch } from '../../../services/matcher';
 import { verifyTurnstile } from '../../../services/turnstile';
 import { validateFields } from '../../../services/validation';
@@ -65,6 +72,62 @@ export default {
   async manageList(ctx: any) {
     try {
       ctx.body = await listSubmissions(ctx.query ?? {});
+    } catch (error) {
+      const apiError = toApiError(error);
+      ctx.status = apiError.status;
+      ctx.body = errorBody(apiError);
+    }
+  },
+
+  async exportReport(ctx: any) {
+    try {
+      const result = await exportSubmissionsCsv(ctx.query ?? {});
+      const from = result.meta.from?.slice(0, 10) ?? 'all';
+      const to = result.meta.to?.slice(0, 10) ?? 'all';
+      await recordAudit(
+        'report.export',
+        'api::submission.submission',
+        'reports-export',
+        `Exported ${result.meta.count} rows from ${from} to ${to} (truncated=${result.meta.truncated})`,
+        ctx.state?.user,
+      );
+      ctx.status = 200;
+      ctx.type = 'text/csv; charset=utf-8';
+      ctx.set('Content-Disposition', `attachment; filename="submissions-${from}-to-${to}.csv"`);
+      ctx.set('Cache-Control', 'no-store');
+      ctx.set('X-Export-Count', String(result.meta.count));
+      ctx.set('X-Export-Truncated', result.meta.truncated ? 'true' : 'false');
+      ctx.body = `\uFEFF${result.csv}`;
+    } catch (error) {
+      const apiError = toApiError(error);
+      ctx.status = apiError.status;
+      ctx.body = errorBody(apiError);
+    }
+  },
+
+  async analyticsOverview(ctx: any) {
+    try {
+      ctx.body = await getAnalyticsOverview();
+    } catch (error) {
+      const apiError = toApiError(error);
+      ctx.status = apiError.status;
+      ctx.body = errorBody(apiError);
+    }
+  },
+
+  async productsAnalytics(ctx: any) {
+    try {
+      ctx.body = await getProductsAnalytics();
+    } catch (error) {
+      const apiError = toApiError(error);
+      ctx.status = apiError.status;
+      ctx.body = errorBody(apiError);
+    }
+  },
+
+  async feedbackAnalytics(ctx: any) {
+    try {
+      ctx.body = await getFeedbackAnalytics();
     } catch (error) {
       const apiError = toApiError(error);
       ctx.status = apiError.status;

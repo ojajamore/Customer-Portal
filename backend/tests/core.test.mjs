@@ -9,12 +9,20 @@ import { validateFields } from '../dist/src/services/validation.js';
 const contract = getContract();
 const category = '00000000-0000-4000-8000-000000000001';
 
+const metadata = (type, fieldValues) => ({
+  formType: type,
+  submittedAt: '2026-11-24T00:00:00.000Z',
+  storeLocation: 'Test store',
+  fieldValues: { storeLocation: 'Test store', ...fieldValues },
+});
+
 const valid = () => ({
   missing_product: {
     clientRequestId: '11111111-1111-4111-8111-111111111111',
     type: 'missing_product',
     productName: 'Milk',
     category,
+    ...metadata('missing_product', { productName: 'Milk', category }),
   },
   product_suggestion: {
     clientRequestId: '22222222-2222-4222-8222-222222222222',
@@ -22,14 +30,15 @@ const valid = () => ({
     productName: 'Oat milk',
     category,
     description: 'Please stock this',
+    ...metadata('product_suggestion', { productName: 'Oat milk', category, whyStock: 'Please stock this' }),
   },
   product_feedback: {
     clientRequestId: '33333333-3333-4333-8333-333333333333',
     type: 'product_feedback',
     productName: 'Bread',
-    category,
     rating: 4,
     feedbackCategory: 'quality',
+    ...metadata('product_feedback', { productName: 'Bread', overallRating: 4, buyAgain: 'yes' }),
   },
   shopping_experience: {
     clientRequestId: '44444444-4444-4444-8444-444444444444',
@@ -37,6 +46,12 @@ const valid = () => ({
     rating: 5,
     feedbackCategory: 'checkout',
     comments: 'Fast checkout',
+    ...metadata('shopping_experience', {
+      feedbackTopics: ['checkout'],
+      overallRating: 5,
+      feedbackType: 'compliment',
+      tellUsMore: 'Fast checkout',
+    }),
   },
 });
 
@@ -44,6 +59,12 @@ test('validation matrix accepts all four types', () => {
   for (const [type, payload] of Object.entries(valid())) {
     assert.doesNotThrow(() => validateFields(payload, type), type);
   }
+});
+
+test('empty optional rating group items are accepted', () => {
+  const payload = valid().product_feedback;
+  payload.fieldValues.detailRatings = { quality: null, value: null, taste: null, packaging: null };
+  assert.doesNotThrow(() => validateFields(payload, 'product_feedback'));
 });
 
 test('validation matrix enforces each required field', () => {
@@ -68,6 +89,18 @@ test('server-owned fields are rejected from clients', () => {
         error.code === 'VALIDATION_ERROR' &&
         error.details.some((detail) => detail.field === field && detail.rule === 'forbidden'),
       field,
+    );
+  }
+});
+
+test('feedbackCategory is rejected for forms that do not accept it', () => {
+  for (const type of ['missing_product', 'product_suggestion']) {
+    assert.throws(
+      () => validateFields({ ...valid()[type], feedbackCategory: 'other' }, type),
+      (error) =>
+        error.code === 'VALIDATION_ERROR' &&
+        error.details.some((detail) => detail.field === 'feedbackCategory' && detail.rule === 'forbidden'),
+      type,
     );
   }
 });

@@ -48,12 +48,21 @@ export async function prepareImage(file: File): Promise<File> {
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
 
-  const blob = await new Promise<Blob | null>((resolve) =>
+  let blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, limits.outputMimeType, limits.quality / 100),
   );
+  let extension = 'webp';
+
   if (!blob || blob.type !== limits.outputMimeType) {
-    throw new Error('This browser cannot save photos in the required format.');
+    blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', limits.quality / 100),
+    );
+    extension = 'jpg';
   }
 
-  return new File([blob], `photo-${Date.now()}.webp`, { type: limits.outputMimeType });
+  if (!blob) {
+    throw new Error('This device could not prepare the photo.');
+  }
+
+  return new File([blob], `photo-${Date.now()}.${extension}`, { type: blob.type });
 }

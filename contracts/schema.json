@@ -4,7 +4,7 @@
   "title": "Submission rules contract",
   "description": "Shape of contracts/submission-rules.json. Validated by scripts/validate-contracts.mjs, which implements the subset of JSON Schema keywords used here, so the repository needs no npm install.",
   "type": "object",
-  "required": ["version", "enums", "limits", "fields", "validation", "defaults", "statusTransitions", "reopens", "priorityRules", "sourceTags", "reference"],
+  "required": ["version", "enums", "limits", "fields", "validation", "forms", "defaults", "statusTransitions", "reopens", "priorityRules", "sourceTags", "reference"],
   "additionalProperties": false,
   "properties": {
     "$comment": { "type": "string" },
@@ -13,6 +13,7 @@
     "limits": { "$ref": "#/$defs/limits" },
     "fields": { "$ref": "#/$defs/fields" },
     "validation": { "$ref": "#/$defs/validation" },
+    "forms": { "$ref": "#/$defs/forms" },
     "defaults": { "$ref": "#/$defs/defaults" },
     "statusTransitions": { "$ref": "#/$defs/statusTransitions" },
     "reopens": {
@@ -46,11 +47,13 @@
     },
     "limits": {
       "type": "object",
-      "required": ["productName", "brand", "description", "comments", "notesBody", "statusReason", "sourceTag", "images", "request"],
+      "required": ["productName", "brand", "shortText", "longText", "description", "comments", "notesBody", "statusReason", "sourceTag", "images", "request"],
       "additionalProperties": false,
       "properties": {
         "productName": { "type": "integer", "minimum": 1, "maximum": 200 },
         "brand": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "shortText": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "longText": { "type": "integer", "minimum": 1, "maximum": 5000 },
         "description": { "type": "integer", "minimum": 1, "maximum": 5000 },
         "comments": { "type": "integer", "minimum": 1, "maximum": 5000 },
         "notesBody": { "type": "integer", "minimum": 1, "maximum": 5000 },
@@ -101,6 +104,69 @@
       "type": "object",
       "minProperties": 1,
       "additionalProperties": { "$ref": "#/$defs/fieldRule" }
+    },
+    "condition": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "equals": {},
+        "lte": { "type": "number" },
+        "includes": { "type": "string", "minLength": 1 }
+      }
+    },
+    "formField": {
+      "type": "object",
+      "required": ["name", "kind", "label"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "visibleWhen": { "$ref": "#/$defs/condition" },
+        "requiredWhen": { "$ref": "#/$defs/condition" }
+      }
+    },
+    "sharedSection": {
+      "type": "object",
+      "required": ["title", "fields"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/formField" } }
+      }
+    },
+    "formSection": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "shared": { "type": "string", "minLength": 1 },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/formField" } }
+      }
+    },
+    "formDefinition": {
+      "type": "object",
+      "required": ["title", "subtitle", "sections"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "subtitle": { "type": "string", "minLength": 1 },
+        "sections": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/formSection" } }
+      }
+    },
+    "forms": {
+      "type": "object",
+      "required": ["shared", "types"],
+      "additionalProperties": false,
+      "properties": {
+        "shared": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/sharedSection" }
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/formDefinition" }
+        }
+      }
     },
     "defaults": {
       "type": "object",

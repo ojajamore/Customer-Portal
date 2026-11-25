@@ -2,7 +2,7 @@
 
 - **Source:** `Technical_Design_Document.md` v0.2 (M0–M8)
 - **Plan version:** 1.0
-- **Scope:** 13 sprints · 332 tasks · ≈ 55.3 focused hours
+- **Scope:** 17 sprints · 351 tasks · ≈ 58.5 focused hours
 - **Constraint:** every task is scoped to 10 minutes or less, with an explicit "done when".
 
 Track it visually in `sprint-board.html` (drag cards between columns; progress is saved in the browser).
@@ -61,8 +61,12 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 | **S10** | Insights: demand, matching, analytics, export | 30 | 5.0 h | Managers see what customers want, with human confirmation and safe exports. |
 | **S11** | Operations and hardening | 35 | 5.8 h | Backups restore for real, alerts fire, retention runs, and the security checklist is signed off. |
 | **S12** | Pilot launch | 14 | 2.3 h | One store, live QR codes, a rehearsed plan for the first two weeks. |
+| **S13** | Full-spec feedback forms | 5 | 0.8 h | All four contract-driven forms, shared store location, and the supplied category list are live. |
+| **S14** | OjajaMore launch refinements | 4 | 0.7 h | Live validation works, no contact details are collected, option choices are compact, and the portal carries OjajaMore branding. |
+| **S15** | Manager polish and category coverage | 5 | 0.8 h | Radio options readable, Other selectable, manager UI branded, and stored answers shown in plain language. |
+| **S16** | Mobile fit and rating clarity | 5 | 0.8 h | Customer pages fit small phones, ratings are readable and cumulative, and obsolete visit fields are gone. |
 
-**Total:** 332 tasks ≈ 55.3 hours of focused work (~10 working days at 6 focused hours a day).
+**Total:** 351 tasks ≈ 58.5 hours of focused work (~10 working days at 6 focused hours a day).
 
 ---
 
@@ -70,7 +74,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S0 — Free-stack baseline and accounts
 
-**Goal:** Every free service exists and the host is ready. Nothing is built yet.  
+**Goal:** Every free service exists and the host is ready. Nothing is built yet.
+
 **Budget:** 10 tasks × 10 min ≈ 1.7 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -88,7 +93,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S1 — Spikes (prove the free stack before building)
 
-**Goal:** All five spikes pass. If one fails, we change the architecture here, not in week six.  
+**Goal:** All five spikes pass. If one fails, we change the architecture here, not in week six.
+
 **Budget:** 28 tasks × 10 min ≈ 4.7 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -124,7 +130,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S2 — Repository scaffold and shared contracts
 
-**Goal:** One repo, one contract file that the backend and both frontends read.  
+**Goal:** One repo, one contract file that the backend and both frontends read.
+
 **Budget:** 18 tasks × 10 min ≈ 3.0 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -150,7 +157,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S3 — Local infrastructure (three containers)
 
-**Goal:** postgres, strapi and gateway run healthy on the host with no cloud dependency.  
+**Goal:** postgres, strapi and gateway run healthy on the host with no cloud dependency.
+
 **Budget:** 20 tasks × 10 min ≈ 3.3 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -178,7 +186,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S4 — Data model
 
-**Goal:** All ten content types, extensions and indexes exist and Strapi boots clean.  
+**Goal:** All ten content types, extensions and indexes exist and Strapi boots clean.
+
 **Budget:** 25 tasks × 10 min ≈ 4.2 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -211,7 +220,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S5 — Intake API, workflow and manager auth
 
-**Goal:** A submission can be created safely, references are unique, and managers can read it back.  
+**Goal:** A submission can be created safely, references are unique, and managers can read it back.
+
 **Budget:** 38 tasks × 10 min ≈ 6.3 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -257,7 +267,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S6 — Image pipeline
 
-**Goal:** Only real, re-encoded, metadata-free images reach private storage.  
+**Goal:** Only real, re-encoded, metadata-free images reach private storage.
+
 **Budget:** 20 tasks × 10 min ≈ 3.3 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -285,7 +296,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S7 — Gateway and tailnet exposure
 
-**Goal:** Exactly two public routes exist; the dashboard is reachable only inside the tailnet.  
+**Goal:** Exactly two public routes exist; the dashboard is reachable only inside the tailnet.
+
 **Budget:** 23 tasks × 10 min ≈ 3.8 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -316,7 +328,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S8 — Customer portal
 
-**Goal:** Four mobile flows capture a submission end to end, on a real phone, on a weak network.  
+**Goal:** Four mobile flows capture a submission end to end, on a real phone, on a weak network.
+
 **Budget:** 41 tasks × 10 min ≈ 6.8 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -357,7 +370,7 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 | T216 | Run axe on all four forms and fix findings | Zero serious or critical violations. |
 | T217 | Write customer/public/_headers with the final CSP | CSP allows only pages.dev static assets, the Ts.net API and Turnstile. |
 | T218 | Build and deploy to Pages with wrangler | Live pages.dev URL serves the new build. |
-| T219 | Test on a real phone over mobile data | A full submission succeeds and shows a reference. |
+| T219 | Test on a real phone over mobile data | A full submission succeeds and shows a reference on the full-spec deployment. |
 | T220 | Test on throttled 3G and check bundle size | First meaningful paint under three seconds on Slow 3G. |
 | T221 | Respect prefers-color-scheme | Text remains readable in both schemes. |
 | T222 | Fix the round-one findings | No open blocker from the phone tests. |
@@ -365,7 +378,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S9 — Dashboard operations
 
-**Goal:** A manager can log in, triage, and act on submissions from a phone or laptop.  
+**Goal:** A manager can log in, triage, and act on submissions from a phone or laptop.
+
 **Budget:** 30 tasks × 10 min ≈ 5.0 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -403,7 +417,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S10 — Insights: demand, matching, analytics, export
 
-**Goal:** Managers see what customers want, with human confirmation and safe exports.  
+**Goal:** Managers see what customers want, with human confirmation and safe exports.
+
 **Budget:** 30 tasks × 10 min ≈ 5.0 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -441,7 +456,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S11 — Operations and hardening
 
-**Goal:** Backups restore for real, alerts fire, retention runs, and the security checklist is signed off.  
+**Goal:** Backups restore for real, alerts fire, retention runs, and the security checklist is signed off.
+
 **Budget:** 35 tasks × 10 min ≈ 5.8 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -484,7 +500,8 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 
 ### S12 — Pilot launch
 
-**Goal:** One store, live QR codes, a rehearsed plan for the first two weeks.  
+**Goal:** One store, live QR codes, a rehearsed plan for the first two weeks.
+
 **Budget:** 14 tasks × 10 min ≈ 2.3 h
 
 | ID | Task (≤ 10 min) | Done when |
@@ -503,6 +520,61 @@ The design assumed an owned domain on Cloudflare. There is no domain and no budg
 | T330 | Go/no-go checklist | Every M0-M7 acceptance criterion ticked or waived in writing. |
 | T331 | Launch and verify the first real submission | QR scan from the shop floor reaches the dashboard. |
 | T332 | Schedule the post-pilot migration decision | Calendar entry with the TDD section 5.2 options attached. |
+
+### S13 — Full-spec feedback forms
+
+**Goal:** All four contract-driven forms, shared store location, and the supplied category list are live.
+
+**Budget:** 5 tasks × 10 min ≈ 0.8 h
+
+| ID | Task (≤ 10 min) | Done when |
+|---|---|---|
+| T333 | Add the four-form contract and validation | contracts/submission-rules.json v1.1.0 validates all four types, conditions, shared fields, and limits. |
+| T334 | Render the dynamic forms and persist drafts | SubmissionPage renders all contract fields and draft storage uses version 2. |
+| T335 | Seed the supplied category list and submission columns | Migrations activate 23 categories and add formType, submittedAt, storeLocation, and fieldValues. |
+| T336 | Show structured answers in the manager detail view | SubmissionDrawer shows form metadata and every fieldValues entry. |
+| T337 | Deploy and verify the full-spec portal | de881c1a.yvos-feedback.pages.dev serves asset index-BgSSv2A7.js; Playwright submitted all four form types. |
+
+### S14 — OjajaMore launch refinements
+
+**Goal:** Live validation works, no contact details are collected, option choices are compact, and the portal carries OjajaMore branding.
+
+**Budget:** 4 tasks × 10 min ≈ 0.7 h
+
+| ID | Task (≤ 10 min) | Done when |
+|---|---|---|
+| T338 | Stop sending forbidden feedbackCategory | buildSubmissionPayload reads the contract rejection matrix before adding feedbackCategory. |
+| T339 | Remove contact and follow-up questions | The shared contract section now only asks for store location; stale drafts are filtered by current fields. |
+| T340 | Tighten option spacing and apply OjajaMore branding | Radio/checkbox labels sit close to controls; white and #4B0082 theme, logo, and OjajaMore copy are live. |
+| T341 | Deploy and verify the OjajaMore build | 111da786.yvos-feedback.pages.dev serves asset index-CcMKRL9-.js; captured payloads pass backend validation. |
+
+### S15 — Manager polish and category coverage
+
+**Goal:** Radio options readable, Other selectable, manager UI branded, and stored answers shown in plain language.
+
+**Budget:** 5 tasks × 10 min ≈ 0.8 h
+
+| ID | Task (≤ 10 min) | Done when |
+|---|---|---|
+| T342 | Restore radio option padding | Specificity-safe .choice-list .choice padding gives radio options 12px left padding; browser check passes. |
+| T343 | Add the Other category | An idempotent migration adds active Other with slug other; public API now returns 24 categories. |
+| T344 | Apply OjajaMore branding to the manager | Admin login, sidebar, and Ant Design theme use the logo, white, and #4B0082. |
+| T345 | Normalize manager answer display | SubmissionDrawer maps contract labels/options and category UUIDs to readable labels and values. |
+| T346 | Deploy and verify manager refinements | 800d54ca.yvos-feedback.pages.dev serves asset index-BKr0c1Dd.js; admin gateway serves the branded bundle. |
+
+### S16 — Mobile fit and rating clarity
+
+**Goal:** Customer pages fit small phones, ratings are readable and cumulative, and obsolete visit fields are gone.
+
+**Budget:** 5 tasks × 10 min ≈ 0.8 h
+
+| ID | Task (≤ 10 min) | Done when |
+|---|---|---|
+| T347 | Fit all customer pages on small screens | Safe-area padding, zero-min grid children, constrained embeds, and hidden star radios remove horizontal overflow from 320–768px viewports. |
+| T348 | Fix star rating emphasis and fill behavior | Choosing star 4 fills stars 1–4; idle stars use a light purple and stars/rating group titles are larger. |
+| T349 | Remove duplicate labels and obsolete visit fields | Nested rating legends are hidden, the visit heading is What happened, and checkout type and visit photos are removed from the contract and UI. |
+| T350 | Verify the mobile and contract refinements | Contract, typecheck, builds, backend tests, four-form Playwright flow, and Impeccable detector all pass. |
+| T351 | Deploy and verify the mobile refinements | 91d8da86.yvos-feedback.pages.dev serves assets index-DAvWzqHN.js and index-CwOBnu-b.css; browser checks pass on the production alias. |
 
 ---
 

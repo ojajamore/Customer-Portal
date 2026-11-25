@@ -20,6 +20,7 @@ export default function FormShell({
 }: Props) {
   return (
     <main className="page narrow form-page">
+      <img className="brand-logo" src="/ojaja-logo.png" alt="OjajaMore" />
       <Link className="back" to="/">
         ← Back
       </Link>

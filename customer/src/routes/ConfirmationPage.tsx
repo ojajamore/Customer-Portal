@@ -10,7 +10,7 @@ export default function ConfirmationPage() {
     <main className="page narrow confirmation">
       <div className="success-mark" aria-hidden="true" />
       <h1>Thank you.</h1>
-      <p>We have received your feedback. Keep the reference below in case you need it.</p>
+      <p>Thanks! Your feedback helps us make OjajaMore better. Keep the reference below in case you need it.</p>
       <p className="reference" aria-live="polite">
         Reference: <strong>{reference ?? 'Available in your submission receipt'}</strong>
       </p>

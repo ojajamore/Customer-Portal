@@ -13,5 +13,17 @@ export default {
       handler: 'product-category.manageCategories',
       config: { auth: false },
     },
+    {
+      method: 'GET',
+      path: '/manage/category-settings',
+      handler: 'product-category.manageCategorySettings',
+      config: { auth: false },
+    },
+    {
+      method: 'PATCH',
+      path: '/manage/category-settings/:id',
+      handler: 'product-category.manageCategoryUpdate',
+      config: { auth: false },
+    },
   ],
 };

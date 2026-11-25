@@ -829,11 +829,13 @@ All routes require: Cloudflare Access (edge) → valid Access JWT (Strapi middle
 | `DELETE` | `/api/manage/images/:imageId` | Remove an image for privacy reasons (audit-logged) |
 | `GET` / `POST` / `PATCH` | `/api/manage/demand-groups` | List, create, edit demand groups |
 | `POST` | `/api/manage/demand-groups/:id/merge` | Merge groups |
+| `GET` | `/api/manage/demand-groups/:id/submissions` | List submissions in a group for splitting |
+| `POST` | `/api/manage/demand-groups/:id/split` | Move selected submissions into a new group |
 | `GET` | `/api/manage/match-suggestions?status=suggested` | Review queue |
 | `POST` | `/api/manage/match-suggestions/:id/confirm` · `/reject` | Resolve a suggestion |
 | `GET` / `POST` / `PATCH` | `/api/manage/categories` | Category admin (disable, not delete) |
 | `GET` | `/api/manage/analytics/overview` · `/products` · `/feedback` | Dashboard metrics |
-| `GET` | `/api/manage/reports/export` | CSV export (sanitised, Section 12.5) |
+| `GET` | `/api/manage/reports/export?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD` | CSV export (sanitised, Section 12.5) |
 | `GET` | `/api/manage/audit-log` | Audit viewer |
 
 ### 12.4 Permission matrix
