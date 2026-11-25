@@ -1895,82 +1895,98 @@
         {
           "id": "T303",
           "title": "Optional daily digest toggle",
-          "done": "Disabled by default and documented."
+          "done": "Disabled by default and documented.",
+          "status": "done"
         },
         {
           "id": "T304",
           "title": "Activate the external uptime monitor on the categories route",
-          "done": "Monitor reports up and alerts on failure."
+          "done": "Monitor reports up and alerts on failure.",
+          "status": "blocked"
         },
         {
           "id": "T305",
           "title": "Add a host and tailnet down alert",
-          "done": "Stopping the funnel triggers an alert."
+          "done": "Stopping the funnel triggers an alert.",
+          "status": "blocked"
         },
         {
           "id": "T306",
           "title": "Disk usage monitor with a 70 percent alert",
-          "done": "Threshold alert fires in testing."
+          "done": "Threshold alert fires in testing.",
+          "status": "blocked"
         },
         {
           "id": "T307",
           "title": "Log redaction review",
-          "done": "No IP addresses or customer text in Nginx or Strapi logs."
+          "done": "No IP addresses or customer text in Nginx or Strapi logs.",
+          "status": "done"
         },
         {
           "id": "T308",
           "title": "Write scripts/smoke-test.ps1",
-          "done": "Checks health, categories, a test submission and an image round trip."
+          "done": "Checks health, categories, a test submission and an image round trip.",
+          "status": "blocked"
         },
         {
           "id": "T309",
           "title": "Write scripts/deploy.ps1: backup, build, up, test",
-          "done": "One command performs a safe deploy."
+          "done": "One command performs a safe deploy.",
+          "status": "done"
         },
         {
           "id": "T310",
           "title": "Pin every image by digest",
-          "done": "docker compose config shows digests, not tags."
+          "done": "docker compose config shows digests, not tags.",
+          "status": "done"
         },
         {
           "id": "T311",
           "title": "Strapi hardening checklist pass",
-          "done": "Registration off, CORS locked, body limits set, poweredBy removed, telemetry off."
+          "done": "Registration off, CORS locked, body limits set, poweredBy removed, telemetry off.",
+          "status": "done"
         },
         {
           "id": "T312",
           "title": "Confirm CORS allows only the pages.dev origin",
-          "done": "Other origins fail the preflight."
+          "done": "Other origins fail the preflight.",
+          "status": "done"
         },
         {
           "id": "T313",
           "title": "Set and verify the short JWT expiry",
-          "done": "Token expiry observed in testing."
+          "done": "Token expiry observed in testing.",
+          "status": "blocked"
         },
         {
           "id": "T314",
           "title": "Security header review on both frontends",
-          "done": "CSP, frame and referrer policies verified live."
+          "done": "CSP, frame and referrer policies verified live.",
+          "status": "done"
         },
         {
           "id": "T315",
           "title": "Threat-model walkthrough against TDD section 16",
-          "done": "Each control marked implemented or accepted-risk."
+          "done": "Each control marked implemented or accepted-risk.",
+          "status": "blocked"
         },
         {
           "id": "T316",
           "title": "Write the k6 load test script for the submit endpoint",
-          "done": "Script runs a burst scenario locally."
+          "done": "Script runs a burst scenario locally.",
+          "status": "done"
         },
         {
           "id": "T317",
           "title": "Run the burst test and tune the rate limits",
-          "done": "Limits block abuse without blocking normal shoppers."
+          "done": "Limits block abuse without blocking normal shoppers.",
+          "status": "blocked"
         },
         {
           "id": "T318",
           "title": "Commit the operations milestone",
-          "done": "Scripts, docs and config committed."
+          "done": "Scripts, docs and config committed.",
+          "status": "done"
         }
       ]
     },

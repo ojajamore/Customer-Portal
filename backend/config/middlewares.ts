@@ -9,7 +9,7 @@ const list = (value?: string): string[] =>
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewares => {
   const origins = list(env('CORS_ORIGINS'));
   return [
-    'strapi::logger',
+    'global::redacted-logger',
     'strapi::errors',
     {
       // The portal is a different origin (Cloudflare Pages). Only the origins in
@@ -38,7 +38,6 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewar
         maxAge: 600,
       },
     },
-    'strapi::poweredBy',
     'strapi::query',
     {
       name: 'strapi::body',

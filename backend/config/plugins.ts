@@ -28,6 +28,7 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
     config: {
       jwtManagement: 'refresh',
       sessions: {
+        accessTokenLifespan: 600,
         httpOnly: true,
         cookie: {
           secure: false,

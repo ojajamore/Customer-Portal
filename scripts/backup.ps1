@@ -7,6 +7,7 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
 $backupDir = Join-Path $root 'backups'
 $logPath = Join-Path $backupDir 'backup.log'
+$pinnedAlpine = 'alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f'
 New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
 
 function Write-Log {
@@ -38,7 +39,7 @@ function Invoke-Checked {
 function Show-UploadsArchive {
   param([string]$ArchivePath)
   $archiveMount = '{0}:/archive.tar.gz:ro' -f $ArchivePath.Replace('\', '/')
-  return Invoke-Checked 'docker' @('run', '--rm', '-v', $archiveMount, 'alpine', 'tar', 'tzf', '/archive.tar.gz')
+  return Invoke-Checked 'docker' @('run', '--rm', '-v', $archiveMount, $pinnedAlpine, 'tar', 'tzf', '/archive.tar.gz')
 }
 
 if ($ListUploads) {
@@ -93,7 +94,7 @@ Write-Log "Dump listing verified for $dumpPath"
 
 $backupMount = '{0}:/backup' -f $backupDir.Replace('\', '/')
 $tarCreate = 'tar czf /backup/{0} -C /data .' -f (Split-Path -Leaf $uploadsPath)
-Invoke-Checked 'docker' @('run', '--rm', '-v', 'yvos_private_uploads:/data:ro', '-v', $backupMount, 'alpine', 'sh', '-c', $tarCreate)
+Invoke-Checked 'docker' @('run', '--rm', '-v', 'yvos_private_uploads:/data:ro', '-v', $backupMount, $pinnedAlpine, 'sh', '-c', $tarCreate)
 $uploadsItem = Get-Item -LiteralPath $uploadsPath
 if ($uploadsItem.Length -lt 100) {
   throw "Uploads archive is too small: $uploadsPath ($($uploadsItem.Length) bytes)."

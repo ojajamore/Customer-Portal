@@ -6,14 +6,14 @@ type AlertPayload = {
   priority: string;
 };
 
-type AlertMail = {
+export type AlertMail = {
   from: string;
   to: string;
   subject: string;
   text: string;
 };
 
-type MailSender = (mail: AlertMail) => Promise<unknown>;
+export type MailSender = (mail: AlertMail) => Promise<unknown>;
 
 export const urgentAlertMail = (
   payload: AlertPayload,
@@ -26,7 +26,7 @@ export const urgentAlertMail = (
   text: `Reference: ${payload.reference}\nType: ${payload.type}\nPriority: ${payload.priority}\n`,
 });
 
-const sendAlertMail: MailSender = async (mail) => {
+export const sendAlertMail: MailSender = async (mail) => {
   const port = Number(process.env.SMTP_PORT || 587);
   const user = process.env.SMTP_USER;
   const transport = nodemailer.createTransport({

@@ -79,7 +79,8 @@ try {
 }
 
 $archiveMount = '{0}:/archive.tar.gz:ro' -f $uploadsItem.FullName.Replace('\', '/')
-Invoke-Checked 'docker' @('run', '--rm', '-v', 'yvos_private_uploads:/data', '-v', $archiveMount, 'alpine', 'sh', '-c', 'tar xzf /archive.tar.gz -C /data')
+$pinnedAlpine = 'alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f'
+Invoke-Checked 'docker' @('run', '--rm', '-v', 'yvos_private_uploads:/data', '-v', $archiveMount, $pinnedAlpine, 'sh', '-c', 'tar xzf /archive.tar.gz -C /data')
 
 Invoke-Checked 'docker' @('compose', 'up', '-d', 'strapi', 'gateway')
 & (Join-Path $PSScriptRoot 'smoke-test.ps1')

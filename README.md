@@ -185,6 +185,68 @@ volumes alone.
 
 ---
 
+## Operations, alerts and security checks
+
+**Deploy.** Run `.\scripts\deploy.ps1` from the repository root. It validates
+`docker compose config -q`, takes a backup, rebuilds, brings the stack up with
+`up -d`, then runs the smoke test. It never runs `docker compose down -v`.
+
+**Smoke test.** `.\scripts\smoke-test.ps1` always checks health, categories,
+the submissions preflight, local Strapi health and the manager gateway route.
+For the full submission and image round trip, set `SMOKE_TEST_TOKEN`,
+`SMOKE_MANAGER_EMAIL` and `SMOKE_MANAGER_PASSWORD` first. The mutation check
+posts directly to loopback Strapi so the smoke token is accepted only from the
+local machine; `SMOKE_TEST_MODE` must stay `false` on any externally reachable
+deployment. The check re-encodes a tiny PNG, verifies the returned WebP, then
+marks the row as spam and deletes the image.
+
+**Alerts.** Urgent food-safety mail is sent through the `SMTP_*`,
+`ALERT_EMAIL_FROM` and `ALERT_EMAIL_TO` values. The daily digest is disabled by
+default; set `DAILY_DIGEST_ENABLED=true` together with optional
+`DAILY_DIGEST_SCHEDULE` and `DAILY_DIGEST_LOOKBACK_HOURS` to enable it. Both mail
+paths contain reference, type and priority metadata only, never customer free
+text.
+
+**Host and disk monitors.** `.\scripts\host-alert.ps1` checks Tailscale, funnel,
+serve, container health and the public health route; install it with
+`.\scripts\install-host-alert-task.ps1`. `.\scripts\disk-monitor.ps1` checks the
+upload volume at 70% of `DISK_BUDGET_MB` or filesystem usage; install it with
+`.\scripts\install-disk-monitor-task.ps1`. Both deduplicate alerts through state
+files under `backups\` and support explicit test/override flags. An external
+uptime monitor still has to be configured outside this repository against the
+public categories URL.
+
+**Log review.** Run `.\scripts\check-logs.ps1` to inspect the last five minutes
+of gateway and Strapi logs for redaction-test markers or IP addresses and write a
+dated review under `backups\`; use `-All` for the full retained history. Nginx
+uses the anonymous access format and `error_log` at `crit`;
+Strapi uses a local redacted logger that records only method, path, duration and
+status.
+
+**Image pinning.** `docker compose config --images` shows the pinned Postgres
+digest. Strapi and gateway are built locally from Dockerfiles whose base images
+are pinned by digest. Backup, restore and disk-monitor helper containers use the
+pinned `alpine:3.22` digest.
+
+**Security review.** `plan/SECURITY_REVIEW.md` maps TDD §16 controls to
+implemented or accepted-risk evidence. CORS is limited to `PORTAL_ORIGIN`; the
+admin UI calls the gateway on its own origin, so no tailnet CORS origin is
+needed. Post-redeploy preflight checks returned `204` with
+`Access-Control-Allow-Origin: https://yvos-feedback.pages.dev` for Pages and no
+allow-origin for another origin. Post-redeploy HEAD checks on public and admin
+routes returned `x-powered-by: ABSENT`. Access tokens are configured for 600
+seconds; live expiry observation still needs a manager login fixture. `D3`
+remains a launch blocker.
+
+**Load test.** `.\scripts\run-submit-burst.ps1` runs the local k6 burst against
+the public listener with a dummy Turnstile token and writes
+`backups\submit-burst-summary.json`. It asserts that at least one request
+receives 429 and that no request receives 5xx; the latest local run recorded
+`total: 20`, `429: 13`, `403: 7`, `5xx: 0`. Tune the Nginx limits only with real
+traffic and NAT observations.
+
+---
+
 ## Status
 
-Sprint **S16 — Mobile fit and rating clarity**. See `IMPLEMENTATION_PLAN.md` §3 for the plan.
+Sprint **S11 — Operations and hardening**. See `IMPLEMENTATION_PLAN.md` §3 for the plan.

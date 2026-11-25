@@ -9,7 +9,7 @@ ENV NODE_ENV=production \
     NODE_OPTIONS=--max-old-space-size=2048
 
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+RUN npm ci --legacy-peer-deps --no-audit --no-fund
 
 COPY . .
 RUN npm run build && npm prune --omit=dev
