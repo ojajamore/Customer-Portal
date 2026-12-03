@@ -270,7 +270,7 @@ if (-not $smokeToken -or -not $managerEmail -or -not $managerPassword) {
     $submitForm = @(
       '-F', "data=<$dataFile",
       '-F', "turnstileToken=<$tokenFile",
-      '-F', 'src=aisle',
+      '-F', 'src=poster',
       '-F', "image=@$pngFile;type=image/png"
     )
     $submitResponse = Invoke-Response "$MutateBase/api/public/submissions" -Method POST -Headers $publicHost -Form $submitForm

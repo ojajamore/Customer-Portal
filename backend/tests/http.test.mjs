@@ -87,6 +87,18 @@ test('anonymous content access and manager access are denied', { skip: !base }, 
   });
   assert.equal(categoryUpdate.status, 403);
 
+  const categoryCreate = await fetch(`${base}/api/manage/categories`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Unauthorised' }),
+  });
+  assert.equal(categoryCreate.status, 403);
+
+  const categoryDelete = await fetch(`${base}/api/manage/category-settings/test`, {
+    method: 'DELETE',
+  });
+  assert.equal(categoryDelete.status, 403);
+
   const auditLog = await fetch(`${base}/api/manage/audit-log`);
   assert.equal(auditLog.status, 403);
 

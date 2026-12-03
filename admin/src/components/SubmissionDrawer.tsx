@@ -19,6 +19,7 @@ import {
   Typography,
 } from 'antd';
 import ImageViewer, { type SubmissionImage } from './ImageViewer';
+import { formatDateTime } from '../lib/datetime';
 import { apiRequest, HttpError } from '../lib/http';
 import {
   labelFor,
@@ -56,6 +57,23 @@ type Detail = {
 
 const failedMessage = (error: unknown): string =>
   error instanceof HttpError || error instanceof Error ? error.message : 'Request failed';
+
+const SOURCE_LABELS: Record<string, string> = {
+  aisle: 'In-store QR',
+  aisle1: 'In-store QR',
+  aisle2: 'In-store QR',
+  aisle3: 'In-store QR',
+  checkout: 'Checkout',
+  direct: 'Direct',
+  leaflet: 'Leaflet',
+  online: 'Online',
+  poster: 'In-store poster',
+  receipt: 'Receipt',
+  shelf: 'Shelf',
+};
+
+const sourceLabel = (value?: string | null): string =>
+  value ? SOURCE_LABELS[value] ?? value : '—';
 
 type ContractField = {
   name: string;
@@ -140,9 +158,11 @@ const formatAnswerValue = (
 export default function SubmissionDrawer({
   id,
   onClose,
+  onDeleted,
 }: {
   id?: string;
   onClose: () => void;
+  onDeleted?: () => void;
 }) {
   const options = useManageOptions();
   const categories = useCategories();
@@ -156,12 +176,14 @@ export default function SubmissionDrawer({
   const [targetStatus, setTargetStatus] = useState<string>();
   const [statusReason, setStatusReason] = useState('');
   const [noteBody, setNoteBody] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     setStatusOpen(false);
     setTargetStatus(undefined);
     setStatusReason('');
     setNoteBody('');
+    setDeleting(false);
   }, [id]);
 
   const images = useMemo(() => detail?.images ?? [], [detail?.images]);
@@ -178,6 +200,21 @@ export default function SubmissionDrawer({
       await refetch();
     } catch (error) {
       message.error(failedMessage(error));
+    }
+  };
+
+  const remove = async (): Promise<void> => {
+    if (!detail) return;
+    setDeleting(true);
+    try {
+      await apiRequest(`/api/manage/submissions/${detail.id}`, { method: 'DELETE' });
+      message.success('Submission deleted');
+      onDeleted?.();
+      onClose();
+    } catch (error) {
+      message.error(failedMessage(error));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -238,6 +275,17 @@ export default function SubmissionDrawer({
             >
               <Button danger={!detail.isSpam}>{detail.isSpam ? 'Unmark spam' : 'Mark spam'}</Button>
             </Popconfirm>
+            <Popconfirm
+              title="Delete this submission?"
+              description="This removes the submission, images, history, and notes."
+              okText="Delete"
+              okButtonProps={{ danger: true, loading: deleting }}
+              onConfirm={remove}
+            >
+              <Button danger loading={deleting}>
+                Delete submission
+              </Button>
+            </Popconfirm>
           </Space>
 
           <Descriptions bordered column={1} size="small" className="detail-fields">
@@ -249,7 +297,7 @@ export default function SubmissionDrawer({
               {detail.storeLocation ?? '—'}
             </Descriptions.Item>
             <Descriptions.Item label="Submitted">
-              {detail.submittedAt ? new Date(detail.submittedAt).toLocaleString() : '—'}
+              {formatDateTime(detail.submittedAt)}
             </Descriptions.Item>
             <Descriptions.Item label="Status">
               <Tag>{labelFor(toOptions(options.status), detail.status)}</Tag>
@@ -269,9 +317,9 @@ export default function SubmissionDrawer({
             <Descriptions.Item label="Rating">{detail.rating ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="Description">{detail.description ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="Comments">{detail.comments ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Source">{detail.source ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Source">{sourceLabel(detail.source)}</Descriptions.Item>
             <Descriptions.Item label="Created">
-              {detail.createdAt ? new Date(detail.createdAt).toLocaleString() : '—'}
+              {formatDateTime(detail.createdAt)}
             </Descriptions.Item>
           </Descriptions>
 
@@ -305,7 +353,7 @@ export default function SubmissionDrawer({
                     <strong>{labelFor(toOptions(options.status), entry.toStatus)}</strong>
                     <div className="muted">
                       {entry.actor ?? 'Manager'}
-                      {entry.createdAt ? ` · ${new Date(entry.createdAt).toLocaleString()}` : ''}
+                      {entry.createdAt ? ` · ${formatDateTime(entry.createdAt)}` : ''}
                     </div>
                     {entry.reason ? <div>{entry.reason}</div> : null}
                   </div>
@@ -349,7 +397,7 @@ export default function SubmissionDrawer({
                 <div className="note" key={note.id ?? index}>
                   <div className="muted">
                     {note.author ?? 'Manager'}
-                    {note.createdAt ? ` · ${new Date(note.createdAt).toLocaleString()}` : ''}
+                    {note.createdAt ? ` · ${formatDateTime(note.createdAt)}` : ''}
                   </div>
                   <div>{note.body}</div>
                 </div>

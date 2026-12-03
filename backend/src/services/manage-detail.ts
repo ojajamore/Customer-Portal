@@ -1,5 +1,6 @@
 import { getContract } from './contract';
 import { ApiError } from './errors';
+import { deleteSubmissionsByDocumentIds } from './retention';
 import { assertTransition } from './status';
 import { ValidationError } from './validation';
 
@@ -217,6 +218,25 @@ export const setSubmissionSpam = async (
   return getSubmissionDetail(documentId);
 };
 
+export const deleteSubmission = async (
+  documentId: string,
+  user: any,
+): Promise<Record<string, any>> => {
+  const submission = await findSubmission(documentId);
+
+  await strapi.db.transaction(async ({ trx }) => {
+    await deleteSubmissionsByDocumentIds(trx, [documentId]);
+    await audit(
+      'submission.delete',
+      documentId,
+      `deleted ${submission.reference ?? documentId}`,
+      user,
+    );
+  });
+
+  return { id: documentId, deleted: true };
+};
+
 export const addSubmissionNote = async (
   documentId: string,
   payload: Record<string, any>,
@@ -246,6 +266,7 @@ export default {
   addSubmissionNote,
   changeSubmissionPriority,
   changeSubmissionStatus,
+  deleteSubmission,
   getSubmissionDetail,
   setSubmissionSpam,
 };

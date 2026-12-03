@@ -208,6 +208,50 @@ body.admin-sider-collapsed .ant-layout-has-sider > .ant-layout {
   margin-bottom: 1rem;
 }
 
+.audit-legend {
+  margin-bottom: 0.75rem;
+}
+
+.audit-row > td {
+  background: #ffffff;
+}
+
+.audit-row--high > td {
+  background: #fff2f0;
+}
+
+.audit-row--high > td:first-child {
+  box-shadow: inset 3px 0 0 #cf1322;
+}
+
+.audit-row--high:hover > td {
+  background: #ffe7e3 !important;
+}
+
+.audit-row--medium > td {
+  background: #fffbe6;
+}
+
+.audit-row--medium > td:first-child {
+  box-shadow: inset 3px 0 0 #d48806;
+}
+
+.audit-row--medium:hover > td {
+  background: #fff1b8 !important;
+}
+
+.audit-row--low > td {
+  background: #f0f7ff;
+}
+
+.audit-row--low > td:first-child {
+  box-shadow: inset 3px 0 0 #1677ff;
+}
+
+.audit-row--low:hover > td {
+  background: #dcecff !important;
+}
+
 .date-filter {
   display: grid;
   gap: 0.25rem;
@@ -228,6 +272,12 @@ body.admin-sider-collapsed .ant-layout-has-sider > .ant-layout {
 .category-order-actions {
   display: flex;
   gap: 0.5rem;
+}
+
+.category-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
 }
 
 .page-header {
@@ -503,4 +553,181 @@ body.admin-sider-collapsed .ant-layout-has-sider > .ant-layout {
   display: grid;
   place-items: center;
   min-height: 60vh;
+}
+
+.home-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.home-hero {
+  border: 1px solid var(--line);
+  background: linear-gradient(135deg, #ffffff 0%, var(--surface) 100%);
+}
+
+.home-hero-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.home-hero .ant-typography h2 {
+  margin-bottom: 0.25rem;
+}
+
+.home-eyebrow {
+  margin-bottom: 0.5rem;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home-kpis .ant-card {
+  min-height: 6.5rem;
+  border: 1px solid var(--line);
+}
+
+.home-grid {
+  align-items: start;
+}
+
+.home-card {
+  border: 1px solid var(--line);
+}
+
+.setup-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.setup-step {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.875rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.setup-step:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.setup-step-number {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.setup-step-body {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.setup-step-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.setup-step-body a {
+  justify-self: start;
+  font-weight: 600;
+}
+
+.attention-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.attention-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.attention-row strong {
+  color: var(--accent);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-trend {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.home-trend-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 8rem;
+}
+
+.home-trend-bar {
+  display: flex;
+  align-items: flex-end;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.home-trend-fill {
+  width: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.home-qr-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.home-qr-icon {
+  color: var(--accent);
+  font-size: 1.5rem;
+}
+
+.home-qr-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.home-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.home-guide-grid p {
+  margin: 0.25rem 0 0;
+}
+
+@media (max-width: 600px) {
+  .home-trend-chart {
+    height: 6rem;
+  }
 }

@@ -3,7 +3,7 @@ import { apiOrigin } from './api';
 
 export type Category = { id: string; name: string; slug: string };
 
-const CACHE_KEY = 'yvos.categories.v2';
+const CACHE_KEY = 'yvos.categories.v3';
 
 const FALLBACK: Category[] = [
   { id: 'cosmetics', name: 'Cosmetics', slug: 'cosmetics' },
@@ -73,13 +73,16 @@ export function useCategories() {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 8000);
 
-    fetch(`${apiOrigin()}/api/public/categories`, { signal: controller.signal })
+    fetch(`${apiOrigin()}/api/public/categories`, {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
       .then((response) => {
         if (!response.ok) throw new Error('category request failed');
         return response.json() as Promise<unknown>;
       })
       .then((value) => {
-        if (!isCategoryList(value) || value.length === 0) return;
+        if (!isCategoryList(value)) return;
         saveCategories(value);
         setCategories(value);
         setFromCache(false);

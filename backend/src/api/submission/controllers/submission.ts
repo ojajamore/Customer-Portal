@@ -13,6 +13,7 @@ import {
   addSubmissionNote,
   changeSubmissionPriority,
   changeSubmissionStatus,
+  deleteSubmission,
   getSubmissionDetail,
   setSubmissionSpam,
 } from '../../../services/manage-detail';
@@ -191,6 +192,16 @@ export default {
     try {
       ctx.status = 201;
       ctx.body = await addSubmissionNote(ctx.params.id, ctx.request?.body ?? {}, ctx.state.user);
+    } catch (error) {
+      const apiError = toApiError(error);
+      ctx.status = apiError.status;
+      ctx.body = errorBody(apiError);
+    }
+  },
+
+  async manageDelete(ctx: any) {
+    try {
+      ctx.body = await deleteSubmission(ctx.params.id, ctx.state.user);
     } catch (error) {
       const apiError = toApiError(error);
       ctx.status = apiError.status;

@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Your Voice Our Shelves//Pilot//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:pilot-migration-decision-20261209@yvos-feedback.pages.dev
+DTSTAMP:20261125T182400Z
+DTSTART:20261209T100000Z
+DTEND:20261209T110000Z
+STATUS:DRAFT
+SUMMARY:Post-pilot migration decision
+DESCRIPTION:Provisional date; align with the actual pilot start.\nOptions from Technical_Design_Document.md 5.2:\n1) Keep the Windows 11 pilot host for the trial.\n2) Copy the project and restore backups on a small Linux VPS.\n3) Move the backend only; Cloudflare Pages\, Access\, Turnstile\, WAF and DNS stay unchanged.\nDecision inputs: T324 two-week review\, T330 go/no-go\, T331 first real submission.
+END:VEVENT
+END:VCALENDAR

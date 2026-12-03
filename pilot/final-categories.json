@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "status": "approved_by_store_management",
+  "productCategories": [
+    { "name": "Fruit & Vegetables", "slug": "fruit-vegetables", "sortOrder": 1, "active": true },
+    { "name": "Bakery", "slug": "bakery", "sortOrder": 2, "active": true },
+    { "name": "Dairy & Eggs", "slug": "dairy-eggs", "sortOrder": 3, "active": true },
+    { "name": "Meat & Fish", "slug": "meat-fish", "sortOrder": 4, "active": true },
+    { "name": "Frozen Foods", "slug": "frozen-foods", "sortOrder": 5, "active": true },
+    { "name": "Pantry", "slug": "pantry", "sortOrder": 6, "active": true },
+    { "name": "Drinks", "slug": "drinks", "sortOrder": 7, "active": true },
+    { "name": "Household", "slug": "household", "sortOrder": 8, "active": true },
+    { "name": "Other", "slug": "other", "sortOrder": 9, "active": true }
+  ],
+  "feedbackCategories": [
+    "quality",
+    "price",
+    "availability",
+    "freshness_expiry",
+    "packaging",
+    "food_safety",
+    "staff_service",
+    "cleanliness",
+    "checkout",
+    "store_layout",
+    "other"
+  ],
+  "statuses": ["New", "Under Review", "Planned", "Resolved", "Declined"],
+  "signoff": {
+    "approvedBy": "Store management",
+    "approvedAt": "2026-11-25",
+    "productCategoriesApproved": true,
+    "feedbackCategoriesApproved": true,
+    "statusesApproved": true,
+    "retentionD4Reconfirmed": true,
+    "d8Closed": true
+  },
+  "sources": [
+    "contracts/submission-rules.json",
+    "backend/database/migrations/20261119000600_seed_product_categories.js",
+    "plan/DECISIONS.md D4 and D8"
+  ]
+}

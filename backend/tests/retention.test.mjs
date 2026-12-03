@@ -6,6 +6,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 
 import {
+  deleteSubmissionsByDocumentIds,
   isRetentionCronEnabled,
   isRetentionDryRun,
   purgeAuditLogs,
@@ -204,6 +205,25 @@ test('old submissions are hard-deleted with dependants', async () => {
   assert.equal(select[3][0][0], 'created_at');
   assert.equal(select[3][0][1], '<');
   assert.ok(Math.abs(Date.parse(select[3][0][2]) - (Date.now() - 24 * 30.44 * 86400000)) < 86400000 * 2);
+});
+
+test('a submission can be hard-deleted by document id', async () => {
+  const file = await imageFile('2026/11/manager-delete.webp');
+  const db = fakeDb((table, query) => {
+    if (table === 'submissions') {
+      return query.ins.some(([column]) => column === 'document_id') ? [41] : [];
+    }
+    if (table === 'submission_images as i') {
+      return [{ id: 12, storage_path: '2026/11/manager-delete.webp' }];
+    }
+    return [];
+  });
+
+  assert.equal(await deleteSubmissionsByDocumentIds(db, ['doc-41']), 1);
+  assert.equal(existsSync(file), false);
+  assert.deepEqual(deletedTables(db).at(-1), 'submissions');
+  const select = db.calls.find(([operation, table]) => operation === 'pluck' && table === 'submissions');
+  assert.deepEqual(select[4][0], ['document_id', ['doc-41']]);
 });
 
 test('spam submissions older than the spam window are purged', async () => {

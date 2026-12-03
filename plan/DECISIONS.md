@@ -3,7 +3,7 @@
 Companion to `IMPLEMENTATION_PLAN.md`. Task **T001**. Every decision from TDD §23 plus the
 architecture delta forced by "no owned domain, everything free".
 
-**Last updated:** 2026-11-15
+**Last updated:** 2026-11-26
 **Status key:** `Closed` = build can proceed. `Open` = must close by the stated task, or it blocks launch.
 
 ---
@@ -14,14 +14,14 @@ architecture delta forced by "no owned domain, everything free".
 |---|---|---|---|---|
 | D1 | Own a domain on Cloudflare? | **No domain.** Public portal on `*.pages.dev`; API on a Tailscale Funnel `*.ts.net` URL; admin on a tailnet-only `*.ts.net:8443` URL. | **Closed** | — |
 | D2 | Windows pilot host or Linux server? | **Windows 11 PC that was provided, via Docker Desktop (Linux containers).** Pilot only; migration path stays open (TDD §5.2). | **Closed** | — |
-| D3 | Which data-protection law applies? | **Unconfirmed.** Store location decides it (e.g. UK/EU GDPR vs Nigeria NDPA 2023). Drives the privacy notice wording and retention justification. | **Open** | T323 |
-| D4 | Retention periods | **Defaults accepted:** submissions 24 months, images 12 months, spam 30 days. Re-confirm with store management. | **Closed (provisional)** | T321 |
+| D3 | Which data-protection law applies? | **Nigeria Data Protection Act 2023 (Act No. 37), supplemented by the NDPC General Application and Implementation Directive (GAID) 2025.** Regulator: Nigeria Data Protection Commission (NDPC). NDPR 2019 is transitional only. Privacy notice and consent line approved 2026-11-25; law confirmed 2026-11-26 from official NDPC sources. Evidence: `plan/NIGERIA_DATA_PROTECTION_RESEARCH.md`. | **Closed** | — |
+| D4 | Retention periods | **Confirmed by store management on 2026-11-25:** submissions 24 months, images 12 months, spam 30 days. | **Closed** | — |
 | D5 | Strict anonymity or optional contact field? | **Strict anonymity.** No name, email, phone, device ID or IP in the database. No contact field, no consent-to-contact checkbox. | **Closed** | — |
 | D6 | Languages for the customer portal | **English only.** Strings live in one module so i18n can be added later without refactoring. | **Closed** | — |
 | D7 | Alert channel for urgent items | **Email via SMTP** to `ALERT_EMAIL_TO`. Chat webhook optional and off by default. Alert body carries reference, type and priority only — never customer free text. | **Closed** | — |
-| D8 | Final category, feedback-category and status lists | **Start with TDD §11.2 as written**, seeded at T098/T321. Store management signs off the final list at T321. | **Open** | T321 |
+| D8 | Final category, feedback-category and status lists | **Approved by store management on 2026-11-25.** Final list recorded unchanged in `pilot/final-categories.json`. | **Closed** | — |
 | D9 | Manager accounts and MFA identity provider | **Tailnet membership is the MFA gate.** Managers are invited to the tailnet (free plan) and must complete their identity provider's MFA to sign in. No separate IdP, no Cloudflare Access. Manager emails are allow-listed in `MANAGER_EMAILS`. | **Closed** | — |
-| D10 | Docker Desktop licence status | **Unverified.** Free for personal use and small businesses; paid subscription required above Docker's size/revenue thresholds. Must be checked before this is relied on commercially. | **Open** | T330 |
+| D10 | Docker Desktop licence status | **Accepted for test-only pilot** by the project owner on 2026-11-25. No commercial reliance; reassess before any commercial or production use. | **Closed (test-only accepted risk)** | — |
 
 ---
 

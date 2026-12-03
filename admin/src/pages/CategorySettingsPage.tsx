@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Empty, Switch, Table, Typography, message } from 'antd';
+import { Button, Card, Empty, Input, Modal, Popconfirm, Space, Switch, Table, Typography, message } from 'antd';
 import { apiRequest, HttpError } from '../lib/http';
 
 type CategorySetting = {
   id: string;
   name: string;
-  slug: string;
   active: boolean;
   sortOrder: number;
 };
@@ -13,10 +12,17 @@ type CategorySetting = {
 const failedMessage = (error: unknown): string =>
   error instanceof HttpError || error instanceof Error ? error.message : 'Request failed';
 
+const sortCategories = (items: CategorySetting[]): CategorySetting[] =>
+  [...items].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+
 export default function CategorySettingsPage() {
   const [data, setData] = useState<CategorySetting[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string>();
+  const [addOpen, setAddOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [deletingId, setDeletingId] = useState<string>();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -42,9 +48,7 @@ export default function CategorySettingsPage() {
         payload: patch,
       });
       setData((current) =>
-        current
-          .map((item) => (item.id === record.id ? { ...item, ...updated } : item))
-          .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)),
+        sortCategories(current.map((item) => (item.id === record.id ? { ...item, ...updated } : item))),
       );
       message.success('Category updated');
     } catch (error) {
@@ -71,13 +75,13 @@ export default function CategorySettingsPage() {
         }),
       ]);
       setData((items) =>
-        items
-          .map((item) => {
+        sortCategories(
+          items.map((item) => {
             if (item.id === current.id) return { ...item, ...current };
             if (item.id === other.id) return { ...item, ...other };
             return item;
-          })
-          .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)),
+          }),
+        ),
       );
       message.success('Category order updated');
     } catch (error) {
@@ -87,23 +91,64 @@ export default function CategorySettingsPage() {
     }
   };
 
+  const addCategory = async (): Promise<void> => {
+    const name = newName.trim();
+    if (!name) {
+      message.error('Enter a category name');
+      return;
+    }
+    setAdding(true);
+    try {
+      const created = await apiRequest<CategorySetting>('/api/manage/categories', {
+        method: 'POST',
+        payload: { name },
+      });
+      setData((current) => sortCategories([...current, created]));
+      setAddOpen(false);
+      setNewName('');
+      message.success('Category added');
+    } catch (error) {
+      message.error(failedMessage(error));
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const removeCategory = async (record: CategorySetting): Promise<void> => {
+    setDeletingId(record.id);
+    try {
+      await apiRequest(`/api/manage/category-settings/${record.id}`, { method: 'DELETE' });
+      setData((current) => current.filter((item) => item.id !== record.id));
+      message.success('Category deleted');
+    } catch (error) {
+      message.error(failedMessage(error));
+    } finally {
+      setDeletingId(undefined);
+    }
+  };
+
   return (
     <div className="category-settings-page">
       <Typography.Title level={3}>Category settings</Typography.Title>
       <Typography.Paragraph type="secondary" className="muted">
-        Disable or reorder categories. Categories cannot be deleted here.
+        Add, disable, reorder or delete categories. Changes appear on the customer site on its
+        next load.
       </Typography.Paragraph>
+      <div className="category-toolbar">
+        <Button type="primary" onClick={() => setAddOpen(true)}>
+          Add category
+        </Button>
+      </div>
       <Card>
         <Table<CategorySetting>
           rowKey="id"
           dataSource={data}
           loading={loading}
           pagination={false}
-          scroll={{ x: 640 }}
+          scroll={{ x: 520 }}
           locale={{ emptyText: <Empty description="No categories found" /> }}
         >
           <Table.Column dataIndex="name" title="Name" />
-          <Table.Column dataIndex="slug" title="Slug" />
           <Table.Column dataIndex="sortOrder" title="Sort order" width={120} />
           <Table.Column
             dataIndex="active"
@@ -140,8 +185,49 @@ export default function CategorySettingsPage() {
               </div>
             )}
           />
+          <Table.Column
+            title="Delete"
+            width={100}
+            render={(_: unknown, record: CategorySetting) => (
+              <Popconfirm
+                title="Delete this category?"
+                description="Categories used by submissions or demand groups cannot be deleted; disable them instead."
+                okText="Delete"
+                cancelText="Cancel"
+                okButtonProps={{ danger: true }}
+                onConfirm={() => void removeCategory(record)}
+              >
+                <Button danger size="small" loading={deletingId === record.id}>
+                  Delete
+                </Button>
+              </Popconfirm>
+            )}
+          />
         </Table>
       </Card>
+      <Modal
+        title="Add category"
+        open={addOpen}
+        okText="Add"
+        confirmLoading={adding}
+        onOk={() => void addCategory()}
+        onCancel={() => {
+          setAddOpen(false);
+          setNewName('');
+        }}
+      >
+        <Space direction="vertical" style={{ width: '100%' }}>
+          <label htmlFor="new-category-name">Category name</label>
+          <Input
+            id="new-category-name"
+            aria-label="Category name"
+            value={newName}
+            maxLength={100}
+            onChange={(event) => setNewName(event.target.value)}
+            onPressEnter={() => void addCategory()}
+          />
+        </Space>
+      </Modal>
     </div>
   );
 }

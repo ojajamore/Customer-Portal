@@ -2004,67 +2004,80 @@
         {
           "id": "T320",
           "title": "Design the A5 poster with the privacy line",
-          "done": "Poster is legible at two metres and mentions no-people photos."
+          "done": "Poster is legible at two metres and mentions no-people photos.",
+          "status": "done"
         },
         {
           "id": "T321",
           "title": "Seed the final categories and feedback categories",
-          "done": "Store management signs off the list."
+          "done": "Store management signs off the list.",
+          "status": "done"
         },
         {
           "id": "T322",
           "title": "Write the manager onboarding guide",
-          "done": "Covers tailnet install, login and the daily triage routine."
+          "done": "Covers tailnet install, login and the daily triage routine.",
+          "status": "done"
         },
         {
           "id": "T323",
           "title": "Privacy notice legal checkpoint",
-          "done": "Applicable data-protection law identified and notice approved."
+          "done": "Applicable data-protection law identified and notice approved.",
+          "status": "done"
         },
         {
           "id": "T324",
           "title": "Write the two-week review template",
-          "done": "Metrics, questions and go/no-go criteria listed."
+          "done": "Metrics, questions and go/no-go criteria listed.",
+          "status": "done"
         },
         {
           "id": "T325",
           "title": "End-to-end rehearsal: phone to dashboard to export",
-          "done": "One submission travels the whole path unassisted."
+          "done": "One submission travels the whole path unassisted.",
+          "status": "blocked"
         },
         {
           "id": "T326",
           "title": "Accessibility audit on a real low-end Android",
-          "done": "All four flows usable with TalkBack."
+          "done": "All four flows usable with TalkBack.",
+          "status": "blocked"
         },
         {
           "id": "T327",
           "title": "Offline drill: stop the funnel mid-submission",
-          "done": "Draft survives and the retry message is accurate."
+          "done": "Draft survives and the retry message is accurate.",
+          "status": "blocked"
         },
         {
           "id": "T328",
           "title": "Reboot drill",
-          "done": "Everything returns unattended after a Windows restart."
+          "done": "Everything returns unattended after a Windows restart.",
+          "status": "blocked"
         },
         {
           "id": "T329",
           "title": "Final backup and restore drill before launch",
-          "done": "Dated drill record stored with the runbook."
+          "done": "Dated drill record stored with the runbook.",
+          "status": "blocked"
         },
         {
           "id": "T330",
           "title": "Go/no-go checklist",
-          "done": "Every M0-M7 acceptance criterion ticked or waived in writing."
+          "done": "Every M0-M7 acceptance criterion ticked or waived in writing.",
+          "status": "blocked"
         },
         {
           "id": "T331",
           "title": "Launch and verify the first real submission",
-          "done": "QR scan from the shop floor reaches the dashboard."
+          "done": "QR scan from the shop floor reaches the dashboard.",
+          "status": "blocked"
         },
         {
           "id": "T332",
           "title": "Schedule the post-pilot migration decision",
-          "done": "Calendar entry with the TDD section 5.2 options attached."
+          "done": "Calendar entry with the TDD section 5.2 options attached.",
+          "status": "blocked"
         }
       ]
     },

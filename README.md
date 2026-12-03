@@ -20,6 +20,8 @@ No owned domain, no recurring spend.
 - Task plan: [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) (341 tasks, ≤10 min each)
 - Sprint board: open [`sprint-board.html`](sprint-board.html) in a browser
 - Decisions: [`plan/DECISIONS.md`](plan/DECISIONS.md)
+- Production readiness: [`PRODUCTION_CHECKLIST.md`](PRODUCTION_CHECKLIST.md)
+- Host migration: [`migrations/HOST_MIGRATION_RUNBOOK.md`](migrations/HOST_MIGRATION_RUNBOOK.md)
 
 ---
 
@@ -53,6 +55,7 @@ admin/            Vite + React + Refine dashboard (built into the gateway image)
 gateway/          Nginx: route allow-lists, rate limits, security headers, admin SPA
 scripts/          new-env.ps1, backup.ps1, restore.ps1, smoke-test.ps1, gateway-matrix-test.ps1
 plan/             tasks.json (source of truth), generator, decisions
+migrations/       host-move runbook and migration evidence planning
 spikes/           throwaway probes from Sprint 1 (never deployed)
 backups/          git-ignored local backup copies
 ```
@@ -63,7 +66,7 @@ backups/          git-ignored local backup copies
 
 - Windows 11 with Docker Desktop (Linux containers) running
 - Node.js on the host, for the frontend toolchains and `wrangler`
-- Tailscale installed and signed in (free personal plan)
+- Tailscale installed and signed in with the store-owned identity (see [`migrations/HOST_MIGRATION_RUNBOOK.md`](migrations/HOST_MIGRATION_RUNBOOK.md))
 - A Cloudflare account (free) with a Pages project and a Turnstile widget
 
 Current host status is recorded in [`plan/DECISIONS.md`](plan/DECISIONS.md) §3.
@@ -97,7 +100,7 @@ build-time; the API upstream is a Pages secret read by `functions/api/[[path]].t
 
 ```powershell
 cd customer
-'https://mo-lenovo.tailc2c0a0.ts.net' | npx wrangler pages secret put API_UPSTREAM_ORIGIN --project-name yvos-feedback
+'https://<NEW_TAILNET_HOST>' | npx wrangler pages secret put API_UPSTREAM_ORIGIN --project-name yvos-feedback
 $env:VITE_API_ORIGIN = ''
 $env:VITE_TURNSTILE_SITE_KEY = '0x4AAAAAAGC9qmN6Y1gFIyZs'
 npm ci
@@ -105,7 +108,7 @@ npm run build
 npx wrangler pages deploy dist --project-name yvos-feedback --branch main
 ```
 
-Use `--commit-dirty true` when deploying an uncommitted working tree. The current
+Replace `<NEW_TAILNET_HOST>` with the dedicated Tailscale hostname recorded in [`migrations/HOST_MIGRATION_RUNBOOK.md`](migrations/HOST_MIGRATION_RUNBOOK.md). Use `--commit-dirty true` when deploying an uncommitted working tree. The current
 build is deployed as `91d8da86.yvos-feedback.pages.dev` with assets
 `index-DAvWzqHN.js` and `index-CwOBnu-b.css`. Rebuild the gateway after admin changes:
 `docker compose up -d --build gateway`.
@@ -119,8 +122,8 @@ Validate the shared contract after editing `contracts/submission-rules.json`:
 node scripts/validate-contracts.mjs   # no npm install needed; exits 1 on drift from the TDD
 ```
 
-Generate in-store QR codes from `scripts/qr-placements.json`. Each code opens the
-portal with its own validated `src` tag, and the printed URL is recorded in
+Generate the in-store QR code from `scripts/qr-placements.json`. The code opens
+the portal with its validated `poster` src tag, and the printed URL is recorded in
 `qr-codes\manifest.json`:
 
 ```powershell
@@ -130,6 +133,30 @@ node scripts/generate-qr.mjs --force  # reprint after changing origin or tags
 
 The generator reads `PORTAL_ORIGIN` from `.env`; a tailnet rename does not change
 the shopper URL, but reprint if the Pages origin or placement tags change.
+
+The in-store shelf-strip posters are:
+
+- `posters\design_gilded-signal_in-store-shelf-strip-poster_20261201_100x35mm.pdf` —
+  set 1, seven 100x35mm pages, one per feedback message.
+- `posters\design_gilded-signal_in-store-shelf-strip-poster_20261201_100x35mm_set2.pdf` —
+  set 2, sixteen 100x35mm pages, one per leftover feedback message.
+
+Both use the `poster` QR entry point. Design rationale is in
+`posters\DESIGN_PHILOSOPHY_SHELF_STRIP.md`.
+
+For the price-placement holder, print the portrait 16-up sheets at 100% on the
+205x295mm custom-A4 page; the strips are upright, so nothing needs rotating after
+cutting. Each page fits sixteen 100x35mm strips in two columns by eight rows.
+
+- `posters\design_gilded-signal_in-store-shelf-strip-poster_20261201_100x35mm_16up-portrait-set1.pdf`
+- `posters\design_gilded-signal_in-store-shelf-strip-poster_20261201_100x35mm_16up-portrait-set2.pdf`
+
+The generic A5 version is `posters\design_evergreen_in-store-privacy-poster_20261201_a5.pdf`.
+
+The launch-sprint record is `pilot\PILOT_RUNBOOK.md`. Final category sign-off is
+`pilot\final-categories.json`; the provisional migration-decision invite is
+`pilot\post-pilot-migration.ics`. T325–T332 remain blocked on the real drills and
+launch evidence listed in the runbook.
 
 Regenerate the plan and board after editing `plan/tasks.json`:
 
@@ -247,8 +274,9 @@ needed. Post-redeploy preflight checks returned `204` with
 `Access-Control-Allow-Origin: https://yvos-feedback.pages.dev` for Pages and no
 allow-origin for another origin. Post-redeploy HEAD checks on public and admin
 routes returned `x-powered-by: ABSENT`. Access tokens are configured for 600
-seconds; live expiry observation still needs a manager login fixture. `D3`
-remains a launch blocker.
+seconds; live expiry observation still needs a manager login fixture. `D3` is
+closed on NDPA 2023 plus GAID 2025 with NDPC as regulator; evidence is in
+`plan/NIGERIA_DATA_PROTECTION_RESEARCH.md`.
 
 **Load test.** `.\scripts\run-submit-burst.ps1` runs the local k6 burst against
 the public listener with a dummy Turnstile token and writes

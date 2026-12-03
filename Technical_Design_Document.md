@@ -913,7 +913,7 @@ A Strapi cron job runs every few minutes on submissions of type `missing_product
 - Confirmation screen showing the reference number.
 - Privacy notice link and short consent line on the form.
 - Accessibility to WCAG 2.2 AA (labels, contrast, focus order, error messaging). Plan multi-language support if needed (decision D6).
-- QR links may carry tags such as `?src=aisle3`. The `src` value is validated against an allow-list server-side.
+- QR links may carry tags such as `?src=poster`. The `src` value is validated against an allow-list server-side.
 
 **`customer/public/_headers`** (Cloudflare Pages):
 ```

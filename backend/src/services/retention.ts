@@ -124,6 +124,15 @@ export const purgeSpamSubmissions = async (
   return purgeSubmissions(db, ids, dryRun);
 };
 
+export const deleteSubmissionsByDocumentIds = async (
+  db: any,
+  documentIds: string[],
+): Promise<number> => {
+  if (documentIds.length === 0) return 0;
+  const ids: any[] = await db('submissions').pluck('id').whereIn('document_id', documentIds);
+  return purgeSubmissions(db, ids, false);
+};
+
 export const purgeAuditLogs = async (
   db: any,
   dryRun = isRetentionDryRun(),
@@ -175,6 +184,7 @@ export const registerRetentionCron = (strapi: any): boolean => {
 };
 
 export default {
+  deleteSubmissionsByDocumentIds,
   isRetentionCronEnabled,
   isRetentionDryRun,
   purgeAuditLogs,

@@ -13,6 +13,7 @@ import {
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import SubmissionDrawer from '../components/SubmissionDrawer';
+import { formatDateTime } from '../lib/datetime';
 import { labelFor, toOptions, useCategories, useManageOptions } from '../lib/options';
 
 type Submission = {
@@ -217,9 +218,20 @@ export default function SubmissionsPage() {
           title="Category"
           render={(value: string) => categoryName(value)}
         />
-        <Table.Column dataIndex="createdAt" title="Created" sorter defaultSortOrder="descend" />
+        <Table.Column
+          dataIndex="createdAt"
+          title="Created"
+          sorter
+          defaultSortOrder="descend"
+          width={150}
+          render={(value?: string) => formatDateTime(value)}
+        />
       </Table>
-      <SubmissionDrawer id={selectedId} onClose={() => setSelectedId(undefined)} />
+      <SubmissionDrawer
+        id={selectedId}
+        onClose={() => setSelectedId(undefined)}
+        onDeleted={() => void tableQueryResult.refetch()}
+      />
     </div>
   );
 }

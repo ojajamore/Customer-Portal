@@ -73,5 +73,11 @@ export default {
       handler: 'submission.manageNote',
       config: { auth: false },
     },
+    {
+      method: 'DELETE',
+      path: '/manage/submissions/:id',
+      handler: 'submission.manageDelete',
+      config: { auth: false },
+    },
   ],
 };

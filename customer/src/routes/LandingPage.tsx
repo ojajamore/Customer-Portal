@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { contract, submissionTypes, type SubmissionType } from '../lib/contract';
+import { MARKETING_MESSAGES } from '../lib/marketing';
 
 const COPY: Record<SubmissionType, { title: string; description: string }> = {
   missing_product: {
@@ -22,10 +24,18 @@ const COPY: Record<SubmissionType, { title: string; description: string }> = {
 
 export default function LandingPage() {
   const location = useLocation();
+  const [messageIndex, setMessageIndex] = useState(0);
   const srcParam = new URLSearchParams(location.search).get('src');
   const src = srcParam && contract.sourceTags.allowed.includes(srcParam)
     ? `?src=${encodeURIComponent(srcParam)}`
     : '';
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setMessageIndex((current) => (current + 1) % MARKETING_MESSAGES.length);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <main className="page landing">
@@ -36,6 +46,7 @@ export default function LandingPage() {
           Your feedback helps OjajaMore keep the shelves useful. Pick one option to start — it takes
           about two minutes.
         </p>
+        <p className="marketing-note">{MARKETING_MESSAGES[messageIndex]}</p>
       </header>
 
       <nav aria-label="What would you like to do?">

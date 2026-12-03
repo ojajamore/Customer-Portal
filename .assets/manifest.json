@@ -1,0 +1,23 @@
+{
+  "assets": [
+    {
+      "id": "e94317c6-0c76-4120-8805-88f36cc95575",
+      "name": "OjajaMore in-store A5 feedback poster",
+      "type": "design",
+      "path": "posters\\design_evergreen_in-store-privacy-poster_20261201_a5.pdf",
+      "dimensions": { "width": 148, "height": 210, "unit": "mm" },
+      "fileSize": 184505,
+      "mimeType": "application/pdf",
+      "tags": ["approved", "print", "educational", "a5", "in-store", "generic"],
+      "status": "approved",
+      "source": {
+        "model": "canvas-design",
+        "createdAt": "2026-12-01T19:50:17.000000Z"
+      },
+      "version": 2,
+      "createdBy": "agent:opencode",
+      "approvedBy": "Project owner",
+      "approvedAt": "2026-12-01"
+    }
+  ]
+}

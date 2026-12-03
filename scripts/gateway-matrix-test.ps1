@@ -70,6 +70,7 @@ $loginHeaders['Content-Type'] = 'application/json'
 Assert-Code 'admin login route' (Invoke-Status "$AdminBase/api/auth/local" -Method POST -Headers $loginHeaders -Body $loginBody) @('400', '401')
 Assert-Code 'admin me route' (Invoke-Status "$AdminBase/api/users/me" -Headers $adminHeaders) @('401', '403')
 Assert-Code 'admin manage route' (Invoke-Status "$AdminBase/api/manage/submissions" -Headers $adminHeaders) @('403')
+Assert-Code 'admin submission delete missing token' (Invoke-Status "$AdminBase/api/manage/submissions/doc-1" -Method DELETE -Headers $adminHeaders) @('403')
 Assert-Code 'admin register blocked' (Invoke-Status "$AdminBase/api/auth/register" -Method POST -Headers $adminHeaders) @('404')
 Assert-Code 'admin forgot-password blocked' (Invoke-Status "$AdminBase/api/auth/forgot-password" -Method POST -Headers $adminHeaders) @('404')
 Assert-Code 'admin upload blocked' (Invoke-Status "$AdminBase/api/upload" -Method POST -Headers $adminHeaders) @('404')
