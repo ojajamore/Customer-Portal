@@ -10,6 +10,22 @@ $backupDir = Join-Path $root 'backups'
 $statePath = Join-Path $backupDir 'host-alert-state.json'
 New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
 
+function Get-TailscalePath {
+  $command = Get-Command 'tailscale' -ErrorAction SilentlyContinue
+  if ($command) { return $command.Source }
+  $candidates = @(
+    (Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe'),
+    (Join-Path ${env:ProgramFiles(x86)} 'Tailscale\tailscale.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Tailscale\tailscale.exe')
+  )
+  foreach ($candidate in $candidates) {
+    if ($candidate -and (Test-Path -LiteralPath $candidate)) { return $candidate }
+  }
+  return $null
+}
+
+$script:TailscaleExe = Get-TailscalePath
+
 function Import-EnvFile {
   param([string]$Path)
   if (-not (Test-Path -LiteralPath $Path)) { return }
@@ -60,8 +76,8 @@ function Test-Check {
 }
 
 function Test-TailscaleState {
-  if (-not (Get-Command 'tailscale' -ErrorAction SilentlyContinue)) { return $false }
-  $text = (Invoke-Capture 'tailscale' @('status', '--json') | Out-String)
+  if (-not $script:TailscaleExe) { return $false }
+  $text = (Invoke-Capture $script:TailscaleExe @('status', '--json') | Out-String)
   try {
     $data = $text | ConvertFrom-Json
   } catch {
@@ -71,18 +87,18 @@ function Test-TailscaleState {
 }
 
 function Test-TailscaleFunnel {
-  if (-not (Get-Command 'tailscale' -ErrorAction SilentlyContinue)) { return $false }
-  $text = (Invoke-Capture 'tailscale' @('funnel', 'status') | Out-String)
-  if ($text -match '(?i)funnel\s+is\s+on') { return $true }
-  if ($text -match '(?i)funnel\s+is\s+off|not\s+enabled|disabled') { return $false }
+  if (-not $script:TailscaleExe) { return $false }
+  $text = (Invoke-Capture $script:TailscaleExe @('funnel', 'status') | Out-String)
+  if ($text -match '(?i)funnel\s+is\s+off|no serve config|not\s+enabled|disabled') { return $false }
+  if ($text -match '(?i)funnel\s+on|available on the internet') { return $true }
   return $false
 }
 
 function Test-TailscaleServe {
-  if (-not (Get-Command 'tailscale' -ErrorAction SilentlyContinue)) { return $false }
-  $text = (Invoke-Capture 'tailscale' @('serve', 'status') | Out-String)
-  if ($text -match '(?i)serve\s+is\s+off|not\s+enabled|disabled') { return $false }
-  if ($text -match '(?i)serve\s+is\s+on') { return $true }
+  if (-not $script:TailscaleExe) { return $false }
+  $text = (Invoke-Capture $script:TailscaleExe @('serve', 'status') | Out-String)
+  if ($text -match '(?i)no serve config|serve\s+is\s+off|not\s+enabled|disabled') { return $false }
+  if ($text -match '(?i)serve\s+on|available within your tailnet|\(tailnet only\)') { return $true }
   return [bool]($text -match '(?m)^\s*(?:https?://|--|\|)')
 }
 

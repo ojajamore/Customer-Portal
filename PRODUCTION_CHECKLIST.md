@@ -116,8 +116,10 @@ docker compose config -q
       button and reference are announced/readable.
 - [ ] T327: mid-submission network cut restores answers, photos and reference after
       connectivity returns; draft clears only after successful submit.
-- [ ] T329: run `.\scripts\restore.ps1 -Drill`, then perform the approved restore drill
+- [x] T329: run `.\scripts\restore.ps1 -Drill`, then perform the approved restore drill
       with matched dump/upload stamps and record a dated Pass result.
+      Pass 2026-12-04: fallback pair `20261126-213032` restored on the new host;
+      evidence in `backups\restore-drill-20261204-072316.md`.
 - [ ] Confirm no `docker compose down -v` and no Docker Desktop Reset/Clean/Purge data.
 
 ## 8. Launch and pilot
@@ -158,7 +160,7 @@ docker compose config -q
 | T326 | Low-end Android TalkBack audit |
 | T327 | Real mid-submission offline drill |
 | T328 | Windows reboot drill |
-| T329 | Approved backup/restore drill |
+| T329 | Complete 2026-12-04 — see `backups\restore-drill-20261204-072316.md` |
 | T330 | M0–M7 written go/no-go |
 | T331 | Shop-floor launch and first real submission |
 | Backups | `rclone` remote `r2crypt:yvos-backups` not configured |

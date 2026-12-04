@@ -186,17 +186,18 @@ ________; log review ________; manual interventions ________.
 
 ## Backup and restore drill (T329)
 
-**Status:** Blocked; the live restore needs explicit approval and a dated
-successful record.
+**Status:** Pass 2026-12-04 on the new host. The approved fallback pair
+`20261126-213032` was restored with `-ConfirmRestore`; evidence in
+`backups\restore-drill-20261204-072316.md`.
 
 Use the procedure in the README “Backup and restore runbook”, then run
 `.\scripts\backup.ps1` and `.\scripts\restore.ps1 -Drill` before any restore.
 The destructive restore requires `-ConfirmRestore` and matched dump/upload
 stamps from the same run.
 
-**Record:** date ________; dump stamp ________; uploads stamp ________; start
-________; finish ________; elapsed ________; smoke result ________; restored
-reference ________; result Pass / Fail.
+**Record:** date 2026-12-04; dump stamp `20261126-213032`; uploads stamp
+`20261126-213032`; start 07:23 local; finish 07:23 local; elapsed ~1 min; smoke
+result Pass; restored reference `YVOS-2026-000200`; result Pass.
 
 ## Go/no-go (T330)
 
