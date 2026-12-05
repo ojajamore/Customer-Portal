@@ -12,8 +12,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 $action = New-ScheduledTaskAction `
-  -Execute 'powershell.exe' `
-  -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $script)
+  -Execute 'conhost.exe' `
+  -Argument ('--headless powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $script)
 $trigger = New-ScheduledTaskTrigger -Daily -At 02:00
 $settings = New-ScheduledTaskSettingsSet `
   -Hidden `

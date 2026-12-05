@@ -12,8 +12,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 $action = New-ScheduledTaskAction `
-  -Execute 'powershell.exe' `
-  -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $script)
+  -Execute 'conhost.exe' `
+  -Argument ('--headless powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $script)
 $trigger = New-ScheduledTaskTrigger `
   -Once -At (Get-Date).AddMinutes(5) `
   -RepetitionInterval (New-TimeSpan -Minutes 5) `

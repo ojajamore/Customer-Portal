@@ -7,8 +7,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 $root = Split-Path -Parent $PSScriptRoot
 $script = Join-Path $root 'scripts/start-stack.ps1'
 $action = New-ScheduledTaskAction `
-    -Execute 'powershell.exe' `
-    -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $script)
+    -Execute 'conhost.exe' `
+    -Argument ('--headless powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $script)
 $trigger = New-ScheduledTaskTrigger -AtLogOn
 $settings = New-ScheduledTaskSettingsSet `
     -Hidden `
