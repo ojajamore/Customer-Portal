@@ -2,7 +2,9 @@ param(
   [string]$PublicBase = 'http://127.0.0.1:8090',
   [string]$AdminBase = 'http://127.0.0.1:8091',
   [string]$HostName = $env:TAILNET_HOST,
-  [string]$Identity = ''
+  [string]$Identity = '',
+  [string]$LanBase = '',
+  [string]$LanHost = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -77,6 +79,17 @@ Assert-Code 'admin upload blocked' (Invoke-Status "$AdminBase/api/upload" -Metho
 Assert-Code 'admin unknown api blocked' (Invoke-Status "$AdminBase/api/not-a-route" -Headers $adminHeaders) @('404')
 Assert-Code 'admin index' (Invoke-Status "$AdminBase/" -Headers $adminHeaders) @('200')
 Assert-Code 'admin missing identity' (Invoke-Status "$AdminBase/api/manage/submissions" -Headers @{ Host = $HostName }) @('403')
+
+if ($LanBase) {
+  if (-not $LanHost) { throw 'Pass -LanHost with -LanBase.' }
+  $lanHeaders = @{ Host = $LanHost }
+  $lanLoginHeaders = $lanHeaders.Clone()
+  $lanLoginHeaders['Content-Type'] = 'application/json'
+  Assert-Code 'lan admin index' (Invoke-Status "$LanBase/" -Headers $lanHeaders) @('200')
+  Assert-Code 'lan login route' (Invoke-Status "$LanBase/api/auth/local" -Method POST -Headers $lanLoginHeaders -Body $loginBody) @('400', '401')
+  Assert-Code 'lan manage missing token' (Invoke-Status "$LanBase/api/manage/submissions" -Headers $lanHeaders) @('403')
+  Assert-Code 'lan unknown host' (Invoke-Status "$LanBase/" -Headers @{ Host = 'unknown.invalid' }) @('000', '403')
+}
 
 if ($script:failures -gt 0) {
   throw "$($script:failures) gateway matrix assertion(s) failed."

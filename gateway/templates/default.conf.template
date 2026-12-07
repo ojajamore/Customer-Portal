@@ -65,11 +65,16 @@ server {
 
 server {
     listen 8081;
-    server_name ${TAILNET_HOST} localhost;
+    server_name ${TAILNET_HOST} ${ADMIN_LAN_HOST} localhost;
     access_log /dev/stdout anon;
     root /usr/share/nginx/html;
 
-    if ($http_tailscale_user_login = "") { return 403; }
+    set $require_ts "${REQUIRE_TAILSCALE_IDENTITY}";
+    set $ts_missing 0;
+    if ($http_tailscale_user_login = "") { set $ts_missing 1; }
+    set $block_ts 0;
+    if ($require_ts = "true") { set $block_ts $ts_missing; }
+    if ($block_ts = 1) { return 403; }
 
     location = /api/auth/local {
         limit_except POST { deny all; }

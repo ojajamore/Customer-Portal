@@ -217,9 +217,9 @@ export default function DemandGroupsPage() {
         <Table<RankedGroup>
           className="demand-ranking-table"
           rowKey="documentId"
-          dataSource={ranking?.data ?? []}
+          dataSource={(ranking?.data ?? []).slice(0, 50)}
           loading={rankingLoading}
-          pagination={false}
+          pagination={{ pageSize: 20, showSizeChanger: false }}
           size="small"
           scroll={{ x: 720 }}
           locale={{ emptyText: <Empty description="No ranked demand groups yet" /> }}

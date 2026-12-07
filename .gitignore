@@ -44,9 +44,14 @@ spikes/strapi-probe/
 spikes/images/out/
 spikes/**/dist/
 
-# Tool state
-.wrangler/
-.opencode/
+# One-off host migration bundle: contains credentials, dumps and uploaded images
+YVOS-Migration-Private-*/
+
+# Superseded draft left open in Excel; _final.csv is authoritative
+product_list/out/product_list_category_mapping.csv
+
+# Excel lock files
+~$*
 
 # Spike inputs (personal photos, not source)
 spikes/images/*.jpeg

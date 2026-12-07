@@ -165,6 +165,10 @@ export const getProductsAnalytics = async (
       'g.brand',
       'g.status',
     )
+    // A seeded catalogue has thousands of zero-demand groups. Keep the
+    // ranking and its response payload bounded to groups with real demand.
+    .havingRaw('count(distinct case when s.is_spam = false then s.id end) > 0')
+    .limit(50)
     .orderByRaw('submission_count desc')
     .orderBy('g.canonical_name');
 

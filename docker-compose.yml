@@ -133,12 +133,14 @@ services:
     restart: unless-stopped
     environment:
       TZ: ${TZ:-Europe/London}
-      NGINX_ENVSUBST_FILTER: ^TAILNET_HOST
+      NGINX_ENVSUBST_FILTER: '^(TAILNET_HOST|ADMIN_LAN_HOST|REQUIRE_TAILSCALE_IDENTITY)$$'
       TAILNET_HOST: ${TAILNET_HOST:?Set TAILNET_HOST}
+      ADMIN_LAN_HOST: ${ADMIN_LAN_HOST:-}
+      REQUIRE_TAILSCALE_IDENTITY: ${REQUIRE_TAILSCALE_IDENTITY:-true}
     ports:
       # Host 8080 belongs to the unrelated ojaja-ops stack; see AD-12.
       - "127.0.0.1:8090:8080"        # public allow-list, reached by Tailscale Funnel on 443
-      - "127.0.0.1:8091:8081"        # admin allow-list, reached by Tailscale Serve on 8443
+      - "8091:8081"                  # admin portal: Tailscale Serve (8443) + LAN managers
     depends_on:
       strapi:
         condition: service_healthy

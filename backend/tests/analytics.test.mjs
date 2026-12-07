@@ -117,6 +117,8 @@ const productsKnex = (results) => {
       'join',
       'leftJoin',
       'groupBy',
+      'havingRaw',
+      'limit',
       'orderBy',
       'orderByRaw',
     ]) {
@@ -170,14 +172,6 @@ test('analytics products ranks groups and zero-fills an eight-week trend', async
         status: 'active',
         submission_count: '3',
       },
-      {
-        document_id: 'g4',
-        canonical_name: 'Unused Group',
-        normalized_name: 'unused group',
-        brand: null,
-        status: 'active',
-        submission_count: '0',
-      },
     ],
     [
       { group_id: 'g2', week: '2026-11-16', count: '3' },
@@ -196,15 +190,19 @@ test('analytics products ranks groups and zero-fills an eight-week trend', async
       from: '2026-10-05',
       to: '2026-11-23',
     });
-    assert.deepEqual(result.data.map((group) => group.documentId), ['g2', 'g1', 'g3', 'g4']);
-    assert.deepEqual(result.data.map((group) => group.submissionCount), [5, 3, 3, 0]);
+    assert.deepEqual(result.data.map((group) => group.documentId), ['g2', 'g1', 'g3']);
+    assert.deepEqual(result.data.map((group) => group.submissionCount), [5, 3, 3]);
     assert.equal(result.data[0].canonicalName, 'Milo Chocolate Drink');
     assert.equal(result.data[0].weeklyTrend.length, 8);
     assert.deepEqual(result.data[0].weeklyTrend[0], { week: '2026-10-05', count: 0 });
     assert.deepEqual(result.data[0].weeklyTrend.at(-1), { week: '2026-11-23', count: 2 });
     assert.deepEqual(result.data[0].weeklyTrend.at(-2), { week: '2026-11-16', count: 3 });
     assert.deepEqual(result.data[1].weeklyTrend.at(-1), { week: '2026-11-23', count: 1 });
-    assert.deepEqual(result.data[3].weeklyTrend.at(-1), { week: '2026-11-23', count: 0 });
+
+    const havingCalls = knex.calls.filter(([name]) => name === 'havingRaw');
+    assert.equal(havingCalls.length, 1);
+    assert.match(havingCalls[0][1], /is_spam/);
+    assert.ok(knex.calls.some(([name, value]) => name === 'limit' && value === 50));
 
     const whereCalls = knex.calls.filter(([name]) => name === 'where');
     assert.ok(whereCalls.some((call) => call[1] === 'g.status' && call[2] === 'active'));
